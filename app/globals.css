@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest-deep: #24382a;
+  --color-forest: #3a5a40;
+  --color-mud: #f3ece1;
+  --color-sand: #d9c3a5;
+  --color-laterite: #9a5230;
+  --color-sage: #6f8463; /* icons; too light for small text on cream (3.5:1) */
+  --color-label: #5c6e56; /* small labels on cream, 4.7:1 */
+  --color-ink-soft: #3e4a3f; /* body text on cream */
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --ease-forest: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-timing-function: var(--ease-forest);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem;
+    min-height: 48px; padding: 0 1.5rem; border-radius: 999px;
+    font-size: 15px; font-weight: 500; text-decoration: none;
+    transition: transform 200ms var(--ease-forest), background-color 200ms, color 200ms;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .pad-x { padding-inline: clamp(20px, 4vw, 56px); }
+}
+
+:focus-visible { outline: 2px solid var(--color-laterite); outline-offset: 3px; }
+html { scroll-behavior: smooth; }
+html:has(dialog[open]) { overflow: hidden; }
+.word { display: inline-block; }
+
+/* Header menu on phones: top-layer popover under the Menu button; absolute = scrolls away with the header. */
+.menu-pop { position: absolute; inset: 5.25rem clamp(20px, 4vw, 56px) auto auto; margin: 0; }
+@supports not selector(:popover-open) { .menu-pop { display: none; } }
+
+/* ---------- Loader (only while html[data-loader] is set) ---------- */
+.loader { display: none; }
+html[data-loader] { overflow: hidden; }
+html[data-loader] .loader { display: block; position: fixed; inset: 0; z-index: 50; }
+.loader-sheet {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  transform: scale(var(--s0, 1)); transform-origin: 50% 50%; transition: transform var(--grow, 900ms) var(--ease-forest);
+}
+/* The mark is 28% of the shorter side; on portrait phones (~2:1) scale it to ~28% of the height. */
+@media (max-aspect-ratio: 1/1) { .loader-sheet { --s0: 2; } }
+/* 18x is enough for the house to cover even a 32:9 screen. */
+.is-growing .loader-sheet { transform: scale(18); }
+.loader-outline { opacity: 0.1; transition: opacity 300ms var(--ease-forest); }
+.is-growing .loader-outline { opacity: 0; }
+.loader-count {
+  position: absolute; right: 1.5rem; bottom: 1.5rem;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;
+  color: var(--color-mud); font-size: 0.75rem; letter-spacing: 0.12em; font-variant-numeric: tabular-nums;
+  transition: opacity 200ms var(--ease-forest);
+}
+.is-growing .loader-count { opacity: 0; }
+.loader-bar { display: block; width: 6rem; height: 1px; background: color-mix(in srgb, var(--color-mud) 20%, transparent); }
+.loader-bar > span { display: block; height: 100%; background: var(--color-mud); transform-origin: left; transition: transform 200ms var(--ease-forest); }
+.hero-photo { transform: scale(1.05); }
+html[data-loader] .hero-photo { animation: photo-in 1000ms var(--ease-forest) both; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero entrance: starts on page load, or when the loader removes html[data-loader]. */
+  .enter-down { animation: slide-down 300ms var(--ease-forest) both; }
+  .enter-words .word, .enter-rise { animation: rise 700ms var(--ease-forest) both; animation-delay: calc(300ms + var(--i) * 60ms); }
+  html[data-loader] :is(.enter-down, .enter-words .word, .enter-rise) { animation-play-state: paused; }
+
+  /* Story cards: .fx is added by StoryCards.tsx once React runs, so without JS everything shows. */
+  .fx .story-window { clip-path: inset(14% round 50%); transition: clip-path 800ms var(--ease-forest); }
+  .fx .story-card.is-in .story-window { clip-path: inset(0 round 0); }
+  .fx .story-card h3 .word { opacity: 0; transform: translateY(0.5em); transition: opacity 700ms var(--ease-forest), transform 700ms var(--ease-forest); transition-delay: calc(var(--i) * 60ms); }
+  .fx .story-card.is-in h3 .word { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
+  .btn:hover { transform: none; }
+  .hero-text { animation: fade 200ms ease-out both; }
+  .fx .story-card { opacity: 0; transition: opacity 200ms ease-out; }
+  .fx .story-card.is-in { opacity: 1; }
+}
+
+@keyframes photo-in { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1.05); } }
+@keyframes slide-down { from { transform: translateY(-100%); } }
+@keyframes rise { from { opacity: 0; transform: translateY(0.5em); } }
+@keyframes fade { from { opacity: 0; } }

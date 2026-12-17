@@ -1,0 +1,151 @@
+// Every word and fact on the site. Edit text here; components only read from this file.
+// Facts come only from the owner's brief (claude.md). Anything unknown stays a visible [TODO: ...].
+
+export type House = {
+  slug: string; // = photo folder in public/images/
+  name: string;
+  kind: string;
+  guests: string;
+  blurb: string;
+  features?: string[]; // shown for the large card only
+  message: string; // pre-filled WhatsApp text
+};
+
+export const site = {
+  name: "Forest Point Homes",
+  wordmark: "FOREST POINT",
+  tagline: "A home rooted in nature.",
+  url: "https://forestpointhomes.in",
+  domain: "forestpointhomes.in",
+  location: {
+    text: "Begihalli, near Bannerghatta, Bengaluru",
+    mapsUrl: "https://maps.app.goo.gl/DKDjCVvhCnyAh8LN8",
+  },
+  contact: {
+    phone: "+91 96113 00422",
+    tel: "+919611300422",
+    whatsapp: "919611300422",
+    email: "forestpointhomes@gmail.com",
+    instagram: "forestpointhomes",
+  },
+  nav: [
+    { label: "Houses", href: "#houses" },
+    { label: "The land", href: "#land" },
+    { label: "Nearby", href: "#nearby" },
+  ],
+  messages: {
+    dates: "Hi, I would like to check dates at Forest Point Homes",
+    siteVisit: "Hi, I would like to book a site visit at Forest Point Homes",
+  },
+  hero: {
+    title: "A home rooted in nature.",
+    subtitle: "Three mud homes on a forest cliff, 5 km from Bannerghatta Circle, Bengaluru.",
+    cta: "Check dates on WhatsApp",
+    secondary: "See the houses",
+  },
+  intro: {
+    label: "A forest stay near Bannerghatta",
+    heading: "Wake up on the edge of the forest, just outside the city.",
+    body: "Three houses built from mud blocks sit on a cliff inside a fruit orchard. Every bedroom looks out over the forest through a bay window. Come for a quiet weekend, a family celebration or a team retreat.",
+  },
+  houses: {
+    label: "The houses",
+    heading: ["Three mud homes,", "each one yours alone."],
+    body: "Book one house, or take all three for a group of up to 32. Every house has its own kitchen, so your stay runs on your own time.",
+    list: [
+      {
+        slug: "kasthuri-vana",
+        name: "Kasthuri Vana",
+        kind: "Grand villa",
+        guests: "10 to 12",
+        blurb: "Our grand villa, for 10 to 12 guests. One bedroom has two queen beds and a deep bay window over the trees.",
+        features: [
+          "3 air-conditioned bedrooms, each with its own bathroom",
+          "Bay windows and balconies facing the forest",
+          "Fully equipped kitchen for cooking your own meals",
+          "Free Wi-Fi",
+          "Sleeps 10 to 12",
+        ],
+        message: "Hi, I would like to check dates for Kasthuri Vana",
+      },
+      {
+        slug: "solai-vana",
+        name: "Solai Vana",
+        kind: "Classic villa",
+        guests: "8 to 10",
+        blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, balconies, a full kitchen and Wi-Fi.",
+        message: "Hi, I would like to check dates for Solai Vana",
+      },
+      {
+        slug: "bangaru-vana",
+        name: "Bangaru Vana",
+        kind: "Classic villa",
+        guests: "8 to 10",
+        blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, balconies, a full kitchen and Wi-Fi.",
+        message: "Hi, I would like to check dates for Bangaru Vana",
+      },
+    ] satisfies House[],
+  },
+  land: {
+    label: "The land",
+    heading: "A cliff, an orchard and a 15,000 sq ft lawn to share.",
+    mapAlt: "Illustrated map of the land: houses, lawn, orchard, watchtower, trailhead", // [TODO: illustrated map]
+    items: [
+      { title: "The lawn", body: "15,000 sq ft for badminton, box cricket and gatherings." },
+      { title: "The watchtower", body: "Climb up for the widest view of the forest." },
+      { title: "The orchard walk", body: "A garden tour across our 1.5-acre farm of fruit and vegetables." },
+      { title: "Campfire and BBQ", body: "Set up on request, for evenings under the trees." },
+      { title: "Guided short treks", body: "Walk into the forest with a guide, on request." },
+      { title: "Indoor games", body: "Carrom, chess and board games for slow afternoons." },
+    ],
+  },
+  story: {
+    label: "Our story",
+    heading: "Why Forest Point exists",
+    cards: [
+      {
+        title: "Built from the earth",
+        shape: "arch",
+        body: "[TODO: owner's words. Why you chose mud blocks, and how the three houses were built.]",
+      },
+      {
+        title: "Grown on 1.5 acres",
+        shape: "leaf",
+        body: "[TODO: owner's words. What grows here, and in which season guests can pick it.]",
+      },
+      {
+        title: "On the edge of the forest",
+        shape: "ridge",
+        body: "[TODO: owner's words. The view, the watchtower and the treks into the forest below.]",
+      },
+    ],
+  },
+  nearby: {
+    label: "Nearby",
+    heading: "More forest, just down the road",
+    places: [
+      { tag: "Wildlife", name: "Bannerghatta National Park" },
+      { tag: "Wildlife", name: "Bannerghatta Biological Park" },
+      { tag: "Nature", name: "Butterfly Park" },
+      { tag: "Activity", name: "[TODO: a nearby trek or café]" },
+    ],
+  },
+  goodToKnow: {
+    label: "Good to know",
+    heading: "How a stay works",
+    items: [
+      { title: "Check-in 2 PM, check-out 11 AM", body: "Our caretaker welcomes you and stays on site." },
+      { title: "Food your way", body: "Cook in your kitchen, ask for home-cooked meals, or order on Swiggy and Zomato." },
+      { title: "Pets welcome", body: "Bring the dog. Alcohol is allowed too." },
+      { title: "Quiet outside after sunset", body: "This is a forest, so music moves indoors once it's dark." },
+      { title: "Comforts covered", body: "Power backup, hot water, AC and plenty of parking." },
+      { title: "Rates on request", body: "Message us your dates and group size for a quote." },
+    ],
+  },
+  enquiry: {
+    heading: "Tell us your dates.",
+    body: "Say how many of you are coming and what the occasion is. We'll check availability and reply with a quote. Site visits are welcome too.",
+    datesCta: "Check dates on WhatsApp",
+    siteVisitCta: "Book a site visit",
+  },
+} as const;
