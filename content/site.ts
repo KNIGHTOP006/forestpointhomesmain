@@ -13,7 +13,7 @@ export type House = {
 
 export const site = {
   name: "Forest Point Homes",
-  wordmark: "FOREST POINT",
+  wordmark: "FOREST POINT HOMES",
   tagline: "A home rooted in nature.",
   url: "https://forestpointhomes.in",
   domain: "forestpointhomes.in",
@@ -35,12 +35,11 @@ export const site = {
   ],
   messages: {
     dates: "Hi, I would like to check dates at Forest Point Homes",
-    siteVisit: "Hi, I would like to book a site visit at Forest Point Homes",
   },
   hero: {
     title: "A home rooted in nature.",
     subtitle: "Three mud homes on a forest cliff, 5 km from Bannerghatta Circle, Bengaluru.",
-    cta: "Check dates on WhatsApp",
+    cta: "Book Now",
     secondary: "See the houses",
   },
   intro: {
@@ -73,7 +72,7 @@ export const site = {
         name: "Solai Vana",
         kind: "Classic villa",
         guests: "8 to 10",
-        blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, balconies, a full kitchen and Wi-Fi.",
+        blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, a full kitchen and Wi-Fi.",
         message: "Hi, I would like to check dates for Solai Vana",
       },
       {
@@ -89,19 +88,18 @@ export const site = {
   land: {
     label: "The land",
     heading: "A cliff, an orchard and a 15,000 sq ft lawn to share.",
-    mapAlt: "Illustrated map of the land: houses, lawn, orchard, watchtower, trailhead", // [TODO: illustrated map]
+    mapAlt: "Illustrated map of the land: houses, lawn, orchard, watchtower", // [TODO: illustrated map]
     items: [
       { title: "The lawn", body: "15,000 sq ft for badminton, box cricket and gatherings." },
       { title: "The watchtower", body: "Climb up for the widest view of the forest." },
       { title: "The orchard walk", body: "A garden tour across our 1.5-acre farm of fruit and vegetables." },
       { title: "Campfire and BBQ", body: "Set up on request, for evenings under the trees." },
-      { title: "Guided short treks", body: "Walk into the forest with a guide, on request." },
       { title: "Indoor games", body: "Carrom, chess and board games for slow afternoons." },
     ],
   },
   story: {
     label: "Our story",
-    heading: "Why Forest Point exists",
+    heading: "Why Forest Point Homes exists",
     cards: [
       {
         title: "Built from the earth",
@@ -116,7 +114,7 @@ export const site = {
       {
         title: "On the edge of the forest",
         shape: "ridge",
-        body: "[TODO: owner's words. The view, the watchtower and the treks into the forest below.]",
+        body: "[TODO: owner's words. The view and the watchtower over the forest below.]",
       },
     ],
   },
@@ -125,7 +123,6 @@ export const site = {
     heading: "More forest, just down the road",
     places: [
       { tag: "Wildlife", name: "Bannerghatta National Park" },
-      { tag: "Wildlife", name: "Bannerghatta Biological Park" },
       { tag: "Nature", name: "Butterfly Park" },
       { tag: "Activity", name: "[TODO: a nearby trek or café]" },
     ],
@@ -145,7 +142,6 @@ export const site = {
   enquiry: {
     heading: "Tell us your dates.",
     body: "Say how many of you are coming and what the occasion is. We'll check availability and reply with a quote. Site visits are welcome too.",
-    datesCta: "Check dates on WhatsApp",
-    siteVisitCta: "Book a site visit",
+    datesCta: "Book Now",
   },
 } as const;

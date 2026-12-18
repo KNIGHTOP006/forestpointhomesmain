@@ -108,9 +108,6 @@ export function EnquiryBand() {
         </div>
         <div className="flex flex-col gap-3">
           <EnquireButton className="bg-white text-forest-deep hover:bg-mud">{site.enquiry.datesCta}</EnquireButton>
-          <EnquireButton message={site.messages.siteVisit} className="border border-white/70 text-white hover:bg-white/10">
-            {site.enquiry.siteVisitCta}
-          </EnquireButton>
         </div>
       </div>
     </section>
