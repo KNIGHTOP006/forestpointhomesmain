@@ -9,6 +9,8 @@ export type House = {
   blurb: string;
   features?: string[]; // shown for the large card only
   message: string; // pre-filled WhatsApp text
+  /** Story-style video tour: when each room starts (seconds), and where to stop (before the video's own end card). */
+  tour?: { end: number; parts: { at: number; label: string; photo?: string }[] }; // photo: file-number prefix in the house folder, e.g. "03"
 };
 
 export const site = {
@@ -66,6 +68,7 @@ export const site = {
           "Sleeps 10 to 12",
         ],
         message: "Hi, I would like to check dates for Kasthuri Vana",
+        tour: { end: 99, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 18, label: "Living room", photo: "03" }, { at: 35, label: "Kitchen", photo: "04" }, { at: 42, label: "Ground-floor bedrooms", photo: "02" }, { at: 57, label: "First-floor room", photo: "05" }, { at: 90, label: "Balcony view", photo: "06" }] },
       },
       {
         slug: "solai-vana",
@@ -74,6 +77,7 @@ export const site = {
         guests: "8 to 10",
         blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, a full kitchen and Wi-Fi.",
         message: "Hi, I would like to check dates for Solai Vana",
+        tour: { end: 72, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 9, label: "Living room and kitchen", photo: "03" }, { at: 39, label: "Ground-floor bedrooms", photo: "02" }, { at: 57, label: "First-floor room", photo: "05" }] },
       },
       {
         slug: "bangaru-vana",
@@ -82,6 +86,7 @@ export const site = {
         guests: "8 to 10",
         blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, balconies, a full kitchen and Wi-Fi.",
         message: "Hi, I would like to check dates for Bangaru Vana",
+        tour: { end: 92, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 12, label: "Living room and kitchen", photo: "03" }, { at: 39, label: "Ground-floor bedrooms", photo: "02" }, { at: 60, label: "First-floor room", photo: "05" }, { at: 78, label: "Balcony view", photo: "06" }] },
       },
     ] satisfies House[],
   },

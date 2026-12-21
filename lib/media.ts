@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { captions } from "@/content/captions";
 
-export type Photo = { src: string; alt: string; video?: string };
+export type Photo = { src: string; alt: string };
 export type Video = { src: string; poster?: string };
 
 const IMAGE = /\.(webp|avif|jpe?g|png)$/i;

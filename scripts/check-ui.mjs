@@ -107,25 +107,24 @@ await check("hero video (if any) plays, and the button pauses it", async () => {
   assert.ok(await p.$eval("#hero-video", (v) => !v.paused), "playing again");
 });
 
-await check("photos come from the folders, in file-name order, with alt text from the name", async () => {
-  const p = await open({ reducedMotion: "reduce" });
-  await p.goto(URL);
-  assert.ok(await p.$('img[alt="Kasthuri Vana, exterior"]'), "main photo alt");
-  assert.ok(await p.$('img[alt="Kasthuri Vana, bay window bedroom"]'), "inset starts at file 2");
-  const kasthuriRow = await p.locator("#houses article").first().locator('button[aria-label^="Open photo"] img').evaluateAll((is) => is.map((i) => i.alt));
-  assert.deepEqual(kasthuriRow, ["Kasthuri Vana, living room", "Kasthuri Vana, kitchen", "Kasthuri Vana, bedroom", "Kasthuri Vana, balcony view"]);
-  assert.equal(await p.$$eval('a[href^="https://wa.me/919611300422?text="]', (as) => as.length) >= 6, true, "WhatsApp links");
-});
-
-await check("inset card steps through photos; lightbox opens, arrows move, Escape closes", async () => {
+await check("photos come from the folders, with alt text from the name; room chips swap the photo", async () => {
   const p = await open({ reducedMotion: "reduce" });
   await p.goto(URL);
   const card = p.locator("#houses article").first();
-  await expectText(card.locator("[aria-live]"), "2 / 6");
-  await card.getByLabel("Next photo").click();
-  await expectText(card.locator("[aria-live]"), "3 / 6");
+  assert.ok(await card.locator('img[alt="Kasthuri Vana, exterior"]').count(), "main photo is file 1");
+  await card.getByRole("button", { name: "Kitchen", exact: true }).click();
+  assert.ok(await card.locator('img[alt="Kasthuri Vana, kitchen"]').count(), "chip shows the kitchen photo");
+  await expectText(card.locator("button[aria-label$=photos]"), "4 / 6");
+  assert.equal(await card.getByRole("button", { name: "Kitchen", exact: true }).getAttribute("aria-pressed"), "true");
+  assert.equal(await p.$$eval('a[href^="https://wa.me/919611300422?text="]', (as) => as.length) >= 6, true, "WhatsApp links");
+});
+
+await check("lightbox opens on the photo shown, arrows move and wrap, Escape closes", async () => {
+  const p = await open({ reducedMotion: "reduce" });
+  await p.goto(URL);
+  const card = p.locator("#houses article").first();
   await card.getByLabel("Open Kasthuri Vana photos").click();
-  const dialog = card.locator("dialog");
+  const dialog = card.locator("dialog[aria-label$=photos]");
   assert.ok(await dialog.evaluate((d) => d.open), "lightbox opens");
   await expectText(dialog, "1 / 6");
   await p.keyboard.press("ArrowRight");
@@ -135,6 +134,51 @@ await check("inset card steps through photos; lightbox opens, arrows move, Escap
   await expectText(dialog, "6 / 6");
   await p.keyboard.press("Escape");
   assert.ok(!(await dialog.evaluate((d) => d.open)), "Escape closes");
+});
+
+await check("story tour: Watch this room starts at that room; taps and arrows move rooms, hold pauses, Escape closes", async () => {
+  const p = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  await p.goto(URL);
+  const card = p.locator("#houses article").first();
+  const story = p.locator('dialog[aria-label="Kasthuri Vana video tour"]');
+  const video = story.locator("video");
+  await card.getByRole("button", { name: "Living room", exact: true }).tap();
+  await card.getByRole("button", { name: "Watch this room" }).tap();
+  assert.ok(await story.evaluate((d) => d.open), "story opens");
+  await p.waitForFunction(() => !document.querySelector("dialog[open] video").paused, null, { timeout: 8000 });
+  await expectText(story.locator("[aria-live]"), "Living room");
+  assert.ok((await video.evaluate((v) => v.currentTime)) >= 18, "starts at the living room");
+  await story.getByLabel("Next room").click();
+  await expectText(story.locator("[aria-live]"), "Kitchen");
+  await p.keyboard.press("ArrowLeft");
+  await expectText(story.locator("[aria-live]"), "Living room");
+  const zone = await story.getByLabel("Next room").boundingBox();
+  await p.mouse.move(zone.x + zone.width / 2, zone.y + zone.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(400);
+  assert.ok(await video.evaluate((v) => v.paused), "hold pauses");
+  await p.mouse.up();
+  await p.waitForTimeout(200);
+  assert.ok(!(await video.evaluate((v) => v.paused)), "release resumes");
+  await expectText(story.locator("[aria-live]"), "Living room"); // a hold is not a tap
+  if (process.env.SHOT) await story.screenshot({ path: process.env.SHOT.replace(/\.png$/, "-story.png") });
+  await p.keyboard.press("Escape");
+  assert.ok(!(await story.evaluate((d) => d.open)), "Escape closes");
+});
+
+await check("phone: houses swipe sideways, snap per card, dots follow; nothing overflows the page", async () => {
+  const p = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" });
+  await p.goto(URL);
+  const deck = p.locator("#houses [aria-roledescription=carousel]");
+  await deck.scrollIntoViewIfNeeded();
+  assert.equal(await deck.getByLabel("Show Kasthuri Vana").getAttribute("aria-current"), "true");
+  await deck.getByLabel("Show Solai Vana").tap();
+  await p.waitForTimeout(600);
+  assert.equal(await deck.getByLabel("Show Solai Vana").getAttribute("aria-current"), "true", "dot 2 current");
+  const left = await p.$eval("#houses [aria-label^='2 of 3']", (c) => Math.round(c.getBoundingClientRect().left));
+  assert.ok(left >= 15 && left <= 25, `card 2 snapped to the left edge (${left}px)`);
+  assert.ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "no page-wide sideways scroll");
+  if (process.env.SHOT) await p.locator("#houses").screenshot({ path: process.env.SHOT.replace(/\.png$/, "-phone.png") });
 });
 
 await check("desktop: cards stack, story words reveal on scroll", async () => {
