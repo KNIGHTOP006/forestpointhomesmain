@@ -10,6 +10,7 @@
   --color-label: #5c6e56; /* small labels on cream, 4.7:1 */
   --color-ink-soft: #3e4a3f; /* body text on cream */
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
   --ease-forest: cubic-bezier(0.22, 1, 0.36, 1);
   --default-transition-timing-function: var(--ease-forest);
 }

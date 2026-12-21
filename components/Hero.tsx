@@ -19,9 +19,9 @@ export default function Hero({ photo, video }: { photo: Photo; video?: string })
         )}
       </div>
       {/* Bottom shade for the headline (design) + top shade so the wordmark reads on a bright sky. */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,32,23,.6),rgba(20,32,23,0)_55%),linear-gradient(to_bottom,rgba(20,32,23,.45),rgba(20,32,23,0)_22%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(20,32,23,.88),rgba(20,32,23,.6)_30%,rgba(20,32,23,0)_65%),linear-gradient(to_bottom,rgba(20,32,23,.45),rgba(20,32,23,0)_22%)]" />
       <div className="hero-text pad-x relative max-w-[900px] pb-16 md:pb-[72px]">
-        <h1 className="enter-words text-[clamp(2.5rem,6vw,5rem)] leading-[1.02] font-medium tracking-[-0.02em] text-white">
+        <h1 className="enter-words text-[clamp(2.5rem,6vw,5rem)] leading-[1.02] font-display font-semibold tracking-[-0.01em] text-mud [text-shadow:0_1px_3px_rgba(0,0,0,.5),0_4px_28px_rgba(0,0,0,.45)]">
           {words.map((w, i) => (
             <Fragment key={i}>
               {i > 0 && " "}
@@ -29,7 +29,7 @@ export default function Hero({ photo, video }: { photo: Photo; video?: string })
             </Fragment>
           ))}
         </h1>
-        <p className="enter-rise mt-5 mb-8 max-w-[560px] text-lg leading-normal text-mud md:text-[19px]" style={order(words.length + 1)}>
+        <p className="enter-rise mt-5 mb-8 max-w-[560px] text-lg leading-normal text-mud md:text-[19px] [text-shadow:0_1px_12px_rgba(0,0,0,.55)]" style={order(words.length + 1)}>
           {site.hero.subtitle}
         </p>
         <div className="enter-rise flex flex-wrap gap-3" style={order(words.length + 3)}>
