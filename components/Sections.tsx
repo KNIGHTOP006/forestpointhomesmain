@@ -34,8 +34,11 @@ export function HousesHeading() {
 }
 
 /** Each land item shows the photo in public/images/land whose name starts with its `photo` key (e.g. lawn.webp), if there is one. */
+/** The photo whose file name, after any leading number, starts with `key` (e.g. "lawn" → lawn.webp, 05-lawn.jpg). */
+const photoFor = (photos: Photo[], key: string) =>
+  photos.find((p) => decodeURIComponent(p.src.split("/").pop() ?? "").replace(/^\d+[-_ ]*/, "").startsWith(key));
+
 export function Land({ map, photos }: { map: Photo; photos: Photo[] }) {
-  const photoFor = (key: string) => photos.find((p) => decodeURIComponent(p.src.split("/").pop() ?? "").replace(/^\d+[-_ ]*/, "").startsWith(key));
   return (
     <section id="land" className="pad-x bg-forest-deep py-24 text-mud md:py-[140px]">
       <div className="mx-auto max-w-[1328px]">
@@ -46,7 +49,7 @@ export function Land({ map, photos }: { map: Photo; photos: Photo[] }) {
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-10">
           {site.land.items.map((it) => {
-            const photo = photoFor(it.photo);
+            const photo = photoFor(photos, it.photo);
             return (
               // Phones: a compact row, square photo left of the text. md+: photo under the text.
               <div key={it.title} className="flex items-start gap-4 border-t border-mud/25 py-5 md:flex-col md:gap-0 md:py-6">
@@ -75,16 +78,18 @@ export function Nearby({ photos }: { photos: Photo[] }) {
         <p className="eyebrow mb-3.5 text-center text-[#CFD9C2]">{site.nearby.label}</p>
         <h2 className="mb-12 text-center text-[clamp(1.875rem,3.4vw,2.75rem)] font-medium">{site.nearby.heading}</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-5">
-          {site.nearby.places.map((p, i) => {
-            const photo = photos[i] ?? photos[0];
+          {site.nearby.places.map((p) => {
+            const photo = photoFor(photos, p.photo); // no matching file: text-only card, never another place's photo
             return (
               <div key={p.name} className="rounded-2xl bg-[#E4E3CC] p-5 text-forest-deep">
                 <p className="eyebrow text-forest">{p.tag}</p>
                 <h3 className="mt-2 text-[22px] font-medium">{p.name}</h3>
-                <p className="mt-2 mb-4 text-[15px] leading-relaxed text-ink-soft">{p.body}</p>
-                <div className="relative aspect-[4/3] overflow-hidden rounded-[10px]">
-                  <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1328px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                </div>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">{p.body}</p>
+                {photo && (
+                  <div className="relative mt-4 aspect-[4/3] overflow-hidden rounded-[10px]">
+                    <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1328px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                  </div>
+                )}
               </div>
             );
           })}

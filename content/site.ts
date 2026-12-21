@@ -131,17 +131,38 @@ export const site = {
       {
         tag: "Wildlife",
         name: "Bannerghatta National Park",
+        photo: "bannerghatta-national-park",
         body: "The protected forest next door, part of a corridor for wild elephants. Its Biological Park has a zoo and safaris for lions, tigers, herbivores and bears.",
       },
       {
         tag: "Nature",
         name: "Butterfly Park",
+        photo: "butterfly-park",
         body: "India's first butterfly enclosure, inside Bannerghatta Biological Park. Walk through a 10,000 sq ft domed conservatory with a small waterfall, and a butterfly museum.",
       },
       {
         tag: "Activity",
         name: "Kart 2 Cafe",
+        photo: "kart-2-cafe",
         body: "Go-karting on an outdoor track on Bannerghatta Road, with snooker, foosball, board games and a café for the rest of the group.",
+      },
+      {
+        tag: "Heritage",
+        name: "Champakadhama Swamy Temple",
+        photo: "champakadhama",
+        body: "A Hoysala-era temple to Vishnu at the foot of the Bannerghatta hills, with a Lakshmi Narasimha shrine on the hill behind it.",
+      },
+      {
+        tag: "Sunset",
+        name: "Suvarnamukhi Temple",
+        photo: "suvarnamukhi",
+        body: "A sacred pond and Hanuman shrine on the hill at the edge of the national park. Locals walk up for the sunset.",
+      },
+      {
+        tag: "Viewpoint",
+        name: "Brew Hills",
+        photo: "brew-hills",
+        body: "A hill viewpoint close by, for open views early in the morning or as the sun goes down.",
       },
     ],
   },
