@@ -33,22 +33,35 @@ export function HousesHeading() {
   );
 }
 
-export function Land({ map }: { map: Photo }) {
+/** Each land item shows the photo in public/images/land whose name starts with its `photo` key (e.g. lawn.webp), if there is one. */
+export function Land({ map, photos }: { map: Photo; photos: Photo[] }) {
+  const photoFor = (key: string) => photos.find((p) => decodeURIComponent(p.src.split("/").pop() ?? "").replace(/^\d+[-_ ]*/, "").startsWith(key));
   return (
     <section id="land" className="pad-x bg-forest-deep py-24 text-mud md:py-[140px]">
       <div className="mx-auto max-w-[1328px]">
         <p className="eyebrow mb-3.5 text-[#B9C7A8]">{site.land.label}</p>
         <h2 className="mb-14 max-w-[760px] text-[clamp(2.25rem,4vw,3.5rem)] leading-[1.08] font-medium">{site.land.heading}</h2>
-        <div className="relative mb-14 aspect-[16/8] overflow-hidden rounded-2xl bg-forest">
+        <div className="relative mb-10 aspect-[4/3] overflow-hidden rounded-2xl bg-forest md:mb-14 md:aspect-[16/8]">
           <Image src={map.src} alt={site.land.mapAlt} fill sizes="(min-width: 1328px) 1216px, 100vw" className="object-cover" />
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,280px),1fr))] gap-x-10">
-          {site.land.items.map((it) => (
-            <div key={it.title} className="border-t border-mud/25 py-6">
-              <h3 className="mb-2 text-xl font-medium">{it.title}</h3>
-              <p className="text-[15px] leading-relaxed text-[#D3D9CB]">{it.body}</p>
-            </div>
-          ))}
+          {site.land.items.map((it) => {
+            const photo = photoFor(it.photo);
+            return (
+              // Phones: a compact row, square photo left of the text. md+: photo under the text.
+              <div key={it.title} className="flex items-start gap-4 border-t border-mud/25 py-5 md:flex-col md:gap-0 md:py-6">
+                {photo && (
+                  <div className="relative size-24 shrink-0 overflow-hidden rounded-xl md:order-last md:mt-4 md:aspect-[3/2] md:size-auto md:w-full md:max-w-[200px]">
+                    <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 768px) 200px, 96px" className="object-cover" />
+                  </div>
+                )}
+                <div>
+                  <h3 className="mb-1.5 text-lg font-medium md:mb-2 md:text-xl">{it.title}</h3>
+                  <p className="text-[15px] leading-relaxed text-[#D3D9CB]">{it.body}</p>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

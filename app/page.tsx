@@ -15,7 +15,7 @@ const boot = `(function(){var d=document.documentElement;try{if(!sessionStorage.
 
 export default function Home() {
   const houses = site.houses.list.map((h) => ({ house: h, photos: getPhotos(h.slug, h.name), video: getVideo(h.slug) }));
-  const land = getPhotos("land");
+  const land = getPhotos("land", "The land");
 
   return (
     <>
@@ -30,7 +30,7 @@ export default function Home() {
           <HousesHeading />
           <HouseDeck houses={houses} />
         </section>
-        <Land map={land.find((p) => p.src.includes("map")) ?? land[0]} />
+        <Land map={land.find((p) => p.src.includes("map")) ?? land[0]} photos={land} />
         <StoryCards photos={getPhotos("story")} />
         <Nearby photos={getPhotos("nearby")} />
         <GoodToKnow />

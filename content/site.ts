@@ -68,7 +68,7 @@ export const site = {
           "Sleeps 10 to 12",
         ],
         message: "Hi, I would like to check dates for Kasthuri Vana",
-        tour: { end: 99, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 18, label: "Living room", photo: "03" }, { at: 35, label: "Kitchen", photo: "04" }, { at: 42, label: "Ground-floor bedrooms", photo: "02" }, { at: 57, label: "First-floor room", photo: "05" }, { at: 90, label: "Balcony view", photo: "06" }] },
+        tour: { end: 99, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 18, label: "Living room", photo: "03" }, { at: 35, label: "Kitchen", photo: "04" }, { at: 42, label: "Ground-floor bedrooms", photo: "05" }, { at: 57, label: "First-floor room", photo: "02" }, { at: 90, label: "Balcony view", photo: "06" }] },
       },
       {
         slug: "solai-vana",
@@ -86,7 +86,7 @@ export const site = {
         guests: "8 to 10",
         blurb: "For 8 to 10 guests. Three AC bedrooms with bathrooms, bay windows, balconies, a full kitchen and Wi-Fi.",
         message: "Hi, I would like to check dates for Bangaru Vana",
-        tour: { end: 92, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 12, label: "Living room and kitchen", photo: "03" }, { at: 39, label: "Ground-floor bedrooms", photo: "02" }, { at: 60, label: "First-floor room", photo: "05" }, { at: 78, label: "Balcony view", photo: "06" }] },
+        tour: { end: 92, parts: [{ at: 0, label: "Outside", photo: "01" }, { at: 12, label: "Living room and kitchen", photo: "03" }, { at: 39, label: "Ground-floor bedrooms", photo: "05" }, { at: 60, label: "First-floor room", photo: "02" }, { at: 78, label: "Balcony view", photo: "06" }] },
       },
     ] satisfies House[],
   },
@@ -95,11 +95,12 @@ export const site = {
     heading: "A cliff, an orchard and a 15,000 sq ft lawn to share.",
     mapAlt: "Illustrated map of the land: houses, lawn, orchard, watchtower", // [TODO: illustrated map]
     items: [
-      { title: "The lawn", body: "15,000 sq ft for badminton, box cricket and gatherings." },
-      { title: "The watchtower", body: "Climb up for the widest view of the forest." },
-      { title: "The orchard walk", body: "A garden tour across our 1.5-acre farm of fruit and vegetables." },
-      { title: "Campfire and BBQ", body: "Set up on request, for evenings under the trees." },
-      { title: "Indoor games", body: "Carrom, chess and board games for slow afternoons." },
+      { title: "The lawn", photo: "lawn", body: "15,000 sq ft of open grass for big get-togethers." },
+      { title: "The watchtower", photo: "watchtower", body: "Climb up for the widest view of the forest." },
+      { title: "The orchard walk", photo: "orchard", body: "A garden tour across our 1.5-acre farm of fruit and vegetables." },
+      { title: "Campfire and BBQ", photo: "campfire", body: "Set up on request, for evenings under the trees." },
+      { title: "Short treks", photo: "trek", body: "Guided short treks into the forest, on request." },
+      { title: "Outdoor games", photo: "outdoor-games", body: "Football, cricket, badminton and volleyball on the lawn." },
     ],
   },
   story: {
@@ -150,7 +151,7 @@ export const site = {
     items: [
       { title: "Check-in 2 PM, check-out 11 AM", body: "Our caretaker welcomes you and stays on site." },
       { title: "Food your way", body: "Cook in your kitchen, ask for home-cooked meals, or order on Swiggy and Zomato." },
-      { title: "Pets welcome", body: "Bring the dog. Alcohol is allowed too." },
+      { title: "Pets welcome", body: "Bring the dog." },
       { title: "Quiet outside after sunset", body: "This is a forest, so music moves indoors once it's dark." },
       { title: "Comforts covered", body: "Power backup, hot water, AC and plenty of parking." },
       { title: "Rates on request", body: "Message us your dates and group size for a quote." },
