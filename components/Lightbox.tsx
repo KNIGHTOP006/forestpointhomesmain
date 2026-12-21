@@ -29,10 +29,11 @@ export default function Lightbox({
       aria-label={`${title} photos`}
       onClose={onClose}
       onKeyDown={(e) => {
+        if (e.target instanceof HTMLVideoElement) return; // arrows seek inside a focused video
         if (e.key === "ArrowRight") go(1);
         if (e.key === "ArrowLeft") go(-1);
       }}
-      onPointerDown={(e) => { startX.current = e.clientX; }}
+      onPointerDown={(e) => { startX.current = e.target instanceof HTMLVideoElement ? null : e.clientX; }} // dragging the video's scrubber is not a swipe
       onPointerUp={(e) => {
         const dx = startX.current === null ? 0 : e.clientX - startX.current;
         startX.current = null;
@@ -43,11 +44,16 @@ export default function Lightbox({
       {photo && (
         <div className="flex h-full flex-col">
           <div className="pad-x flex items-center justify-between py-4">
-            <p className="text-sm">{title} · {index! + 1} / {n}</p>
+            <p className="text-sm">{title} · {photo.video ? "Video tour" : `${index! + 1} / ${n}`}</p>
             <button onClick={onClose} className="btn bg-mud text-forest-deep" autoFocus>Close</button>
           </div>
           <div className="relative flex-1 touch-pan-y select-none">
-            <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" draggable={false} />
+            {photo.video ? (
+              // Unmounts on close or Next, which stops playback.
+              <video key={photo.video} src={photo.video} poster={photo.src} aria-label={photo.alt} controls autoPlay playsInline className="absolute inset-0 size-full object-contain" />
+            ) : (
+              <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="object-contain" draggable={false} />
+            )}
           </div>
           {n > 1 && (
             <div className="flex justify-center gap-3 py-4">

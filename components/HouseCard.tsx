@@ -3,19 +3,22 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { House } from "@/content/site";
-import type { Photo } from "@/lib/media";
+import type { Photo, Video } from "@/lib/media";
 import EnquireButton from "./EnquireButton";
 import Lightbox from "./Lightbox";
 
 /**
  * Photo rules: file 1 = main photo, file 2 = where the inset card starts, files 3–6 = photo row.
  * 1 photo hides the inset card and row; fewer than 6 shrinks the row. Every file is in the lightbox.
+ * A video takes the row's first tile and plays as the lightbox's last item; the inset card stays photos only.
  */
-export default function HouseCard({ house, photos, large = false }: { house: House; photos: Photo[]; large?: boolean }) {
+export default function HouseCard({ house, photos, video, large = false }: { house: House; photos: Photo[]; video?: Video; large?: boolean }) {
   const [inset, setInset] = useState(1);
   const [open, setOpen] = useState<number | null>(null);
   const n = photos.length;
-  const row = photos.slice(2, 6);
+  const row = photos.slice(2, video ? 5 : 6);
+  const tour = video && { src: video.poster ?? photos[0].src, alt: `${house.name}, video tour`, video: video.src };
+  const items = tour ? [...photos, tour] : photos;
 
   return (
     <article className={large ? "" : "flex flex-col"}>
@@ -40,8 +43,19 @@ export default function HouseCard({ house, photos, large = false }: { house: Hou
         )}
       </div>
 
-      {row.length > 0 && (
+      {(row.length > 0 || tour) && (
         <div className={`mt-3 grid gap-3 ${large ? "grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))]" : "grid-cols-[repeat(auto-fit,minmax(min(100%,130px),1fr))]"}`}>
+          {tour && (
+            <button onClick={() => setOpen(n)} aria-label={`Play ${house.name} video tour`} className="group relative aspect-[4/3] overflow-hidden rounded-xl">
+              <Image src={tour.src} alt="" fill sizes={large ? "(min-width: 768px) 300px, 50vw" : "(min-width: 768px) 150px, 50vw"} className="object-cover" />
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-forest-deep/40 text-mud transition-colors group-hover:bg-forest-deep/55">
+                <span className="grid size-11 place-items-center rounded-full bg-mud text-forest-deep" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M3 1l10 6-10 6z" /></svg>
+                </span>
+                <span className="eyebrow">Video tour</span>
+              </span>
+            </button>
+          )}
           {row.map((p, i) => (
             <button key={p.src} onClick={() => setOpen(i + 2)} aria-label={`Open photo: ${p.alt}`} className="relative aspect-[4/3] cursor-zoom-in overflow-hidden rounded-xl">
               <Image src={p.src} alt={p.alt} fill sizes={large ? "(min-width: 768px) 300px, 50vw" : "(min-width: 768px) 150px, 50vw"} className="object-cover" />
@@ -71,7 +85,7 @@ export default function HouseCard({ house, photos, large = false }: { house: Hou
         </>
       )}
 
-      <Lightbox title={house.name} photos={photos} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
+      <Lightbox title={house.name} photos={items} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
     </article>
   );
 }

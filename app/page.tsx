@@ -14,7 +14,7 @@ import { getPhotos, getVideo } from "@/lib/media";
 const boot = `(function(){var d=document.documentElement;try{if(!sessionStorage.getItem('fp-loader')&&matchMedia('(prefers-reduced-motion: no-preference)').matches){sessionStorage.setItem('fp-loader','1');d.setAttribute('data-loader','');var e=function(){d.removeAttribute('data-loader')};setTimeout(e,2000);addEventListener('pointerdown',e,{once:true});addEventListener('keydown',e,{once:true})}}catch(x){}})()`;
 
 export default function Home() {
-  const [large, ...small] = site.houses.list.map((h) => ({ house: h, photos: getPhotos(h.slug, h.name) }));
+  const [large, ...small] = site.houses.list.map((h) => ({ house: h, photos: getPhotos(h.slug, h.name), video: getVideo(h.slug) }));
   const land = getPhotos("land");
 
   return (
@@ -23,7 +23,7 @@ export default function Home() {
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <Loader>
-          <Hero photo={getPhotos("hero", site.name)[0]} video={getVideo("hero")} />
+          <Hero photo={getPhotos("hero", site.name)[0]} video={getVideo("hero")?.src} />
         </Loader>
         <Intro />
         <section id="houses" className="pad-x mx-auto max-w-[1328px] pb-24 md:pb-[140px]">
