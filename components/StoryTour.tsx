@@ -33,7 +33,12 @@ export default function StoryTour({ house, video, start, onClose }: { house: Hou
       d.showModal();
       v.currentTime = start;
       setT(start);
-      v.play().catch(() => { v.muted = true; setMuted(true); v.play().catch(() => {}); }); // sound blocked: play muted
+      v.play().catch((e: DOMException) => {
+        if (e.name !== "NotAllowedError") return; // e.g. AbortError: a hold paused it while loading; stay paused
+        v.muted = true; // sound blocked by the browser: play muted
+        setMuted(true);
+        v.play().catch(() => {});
+      });
     }
     if (!open && d.open) d.close();
     if (!open) v.pause();

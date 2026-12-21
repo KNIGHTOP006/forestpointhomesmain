@@ -52,7 +52,7 @@ export const site = {
   houses: {
     label: "The houses",
     heading: ["Three mud homes,", "each one yours alone."],
-    body: "Book one house, or take all three for a group of up to 32. Every house has its own kitchen, so your stay runs on your own time.",
+    body: "Book one house, or take all three for a group of 35 to 40. Every house has its own kitchen, so your stay runs on your own time.",
     list: [
       {
         slug: "kasthuri-vana",
@@ -109,17 +109,17 @@ export const site = {
       {
         title: "Built from the earth",
         shape: "arch",
-        body: "[TODO: owner's words. Why you chose mud blocks, and how the three houses were built.]",
+        body: "Three friends fell for the Bannerghatta forest and wanted to live beside it. The houses they built are mostly earth and stone: mud blocks with only five to seven percent cement, and roofs without steel or concrete. The mud walls keep the rooms cool, and skylights, solar panels and rainwater harvesting do the rest. Building took two years and finished in 2023.",
       },
       {
         title: "Grown on 1.5 acres",
         shape: "leaf",
-        body: "[TODO: owner's words. What grows here, and in which season guests can pick it.]",
+        body: "Around the houses is a 1.5-acre farm of fruit trees and vegetable beds. Ask for a garden tour and see what is growing while you are here.",
       },
       {
         title: "On the edge of the forest",
         shape: "ridge",
-        body: "[TODO: owner's words. The view and the watchtower over the forest below.]",
+        body: "The houses sit on a cliff, with the forest spread out below. Climb the watchtower for the widest view, and leave a window open in the evening for the cool forest air.",
       },
     ],
   },
@@ -127,9 +127,21 @@ export const site = {
     label: "Nearby",
     heading: "More forest, just down the road",
     places: [
-      { tag: "Wildlife", name: "Bannerghatta National Park" },
-      { tag: "Nature", name: "Butterfly Park" },
-      { tag: "Activity", name: "[TODO: a nearby trek or café]" },
+      {
+        tag: "Wildlife",
+        name: "Bannerghatta National Park",
+        body: "The protected forest next door, part of a corridor for wild elephants. Its Biological Park has a zoo and safaris for lions, tigers, herbivores and bears.",
+      },
+      {
+        tag: "Nature",
+        name: "Butterfly Park",
+        body: "India's first butterfly enclosure, inside Bannerghatta Biological Park. Walk through a 10,000 sq ft domed conservatory with a small waterfall, and a butterfly museum.",
+      },
+      {
+        tag: "Activity",
+        name: "Kart 2 Cafe",
+        body: "Go-karting on an outdoor track on Bannerghatta Road, with snooker, foosball, board games and a café for the rest of the group.",
+      },
     ],
   },
   goodToKnow: {

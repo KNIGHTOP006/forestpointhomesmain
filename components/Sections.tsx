@@ -67,7 +67,8 @@ export function Nearby({ photos }: { photos: Photo[] }) {
             return (
               <div key={p.name} className="rounded-2xl bg-[#E4E3CC] p-5 text-forest-deep">
                 <p className="eyebrow text-forest">{p.tag}</p>
-                <h3 className="mt-2 mb-4 text-[22px] font-medium">{p.name}</h3>
+                <h3 className="mt-2 text-[22px] font-medium">{p.name}</h3>
+                <p className="mt-2 mb-4 text-[15px] leading-relaxed text-ink-soft">{p.body}</p>
                 <div className="relative aspect-[4/3] overflow-hidden rounded-[10px]">
                   <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1328px) 300px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                 </div>
