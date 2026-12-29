@@ -3,7 +3,7 @@
 import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { useEffect, useState, type ReactNode } from "react";
 import { site } from "@/content/site";
-import { covers, houseName, markFixed, received, rupees, showDate, toCsv, type Booking, type Cleaning, type Payment, type Problem } from "@/lib/bookings";
+import { covers, houseName, isUrgent, markFixed, received, rupees, showDate, toCsv, type Booking, type Cleaning, type Payment, type Problem } from "@/lib/bookings";
 import { db } from "@/lib/firebase";
 import BookingForm from "./BookingForm";
 import Calendar from "./Calendar";
@@ -19,12 +19,12 @@ export const tone: Record<string, string> = { "kasthuri-vana": "bg-forest text-m
 /** Today on this phone's clock, as "YYYY-MM-DD". */
 export const today = () => new Date().toLocaleDateString("en-CA");
 
-/** Keeps every booking, payment, clean and open problem up to date while the portal is open. */
-function useData() {
+/** Keeps every booking, payment, clean and open problem up to date while the portal is open. The caretaker may not read payments, so their screen skips them. */
+export function useData(money = true) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    const parts: Partial<Data> = {};
+    const parts: Partial<Data> = money ? {} : { payments: {} };
     function put<K extends keyof Data>(key: K, value: Data[K]) {
       parts[key] = value;
       if (Object.keys(parts).length === 4) setData({ ...parts } as Data);
@@ -34,12 +34,12 @@ function useData() {
     // shortcut: loads every booking ever made; fine for a few thousand, switch to a date-range query beyond that.
     const stop = [
       onSnapshot(collection(db, "bookings"), (s) => put("bookings", all<Booking>(s)), fail),
-      onSnapshot(collection(db, "payments"), (s) => put("payments", Object.fromEntries(s.docs.map((d) => [d.id, d.data() as Payment]))), fail),
+      money && onSnapshot(collection(db, "payments"), (s) => put("payments", Object.fromEntries(s.docs.map((d) => [d.id, d.data() as Payment]))), fail),
       onSnapshot(collection(db, "cleaning"), (s) => put("cleaning", all<Cleaning>(s)), fail),
       onSnapshot(query(collection(db, "problems"), where("fixed", "==", false)), (s) => put("problems", all<Problem>(s)), fail),
     ];
-    return () => stop.forEach((unsubscribe) => unsubscribe());
-  }, []);
+    return () => stop.forEach((unsubscribe) => unsubscribe && unsubscribe());
+  }, [money]);
   return { data, error };
 }
 
@@ -179,7 +179,12 @@ function Today({ data, open }: { data: Data; open: (id: string) => void }) {
         <HouseTags slugs={[h.slug]} />
         <span className="text-right">
           {!b ? <span className="text-ink-soft">Empty tonight</span> : b.status === "blocked" ? "Blocked" : `${b.guest}, ${b.guests} guests`}
-          {clean && <span className="block text-sm font-medium text-laterite">{clean.status === "cleaning" ? "Cleaning in progress" : "Needs cleaning"}</span>}
+          {clean && (
+            <span className="block text-sm font-medium text-laterite">
+              {clean.status === "cleaning" ? "Cleaning in progress" : "Needs cleaning"}
+              {isUrgent(clean, data.bookings) && " · urgent, guests arrive at 2 PM"}
+            </span>
+          )}
         </span>
       </li>
     );

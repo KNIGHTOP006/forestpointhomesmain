@@ -49,8 +49,8 @@ Everything else in `claude.md` (design tokens, plain language, 44px buttons, acc
 
 ## Build next, in this order
 1. **Owner (built, waiting for the owner to test):** `components/admin/Owner.tsx` (Today, Bookings), `Calendar.tsx` (month with a bar per stay), `BookingForm.tsx` (one page), `Money.tsx`. Added at the owner's request: extras on a booking (`bookings.extras`, caretaker sees them), booking source (`payments.source`, owner only), guest history by phone, WhatsApp confirmation and balance reminder to the guest, monthly money summary. The guest messages carry no UPI ID yet. Original list: Today (arrivals, departures, house status, balances due, problems), shared month calendar with a colour per house, booking form, bookings list with search and filters, "Share on WhatsApp" for the caretaker (no amounts), blocking dates, "Download bookings" as a backup.
-2. **Caretaker:** upcoming stays ("Payment done" or "Check with owner", never amounts), cleaning (Start, checklist of bedrooms, bathrooms, kitchen, linen and outside area, then Ready), report a problem. Large buttons, simple English.
-3. Mark a clean as urgent when another guest arrives in the same house that day: check-out is 11 AM, check-in is 2 PM.
+2. **Caretaker (built in `components/admin/Caretaker.tsx`, waiting to be tested):** upcoming stays ("Payment done" or "Check with owner", never amounts), cleaning (Start, checklist of bedrooms, bathrooms, kitchen, linen and outside area, then Ready), report a problem. Large buttons, simple English.
+3. **Done** (`isUrgent` in `lib/bookings.ts`, shown to both): mark a clean as urgent when another guest arrives in the same house that day: check-out is 11 AM, check-in is 2 PM.
 4. **Later:** automatic Android notifications (needs a small server piece), cleaning photos, income reports, online booking.
 
 Work on the `admin-portal` branch. Do not push to `main` until the owner has tested it.

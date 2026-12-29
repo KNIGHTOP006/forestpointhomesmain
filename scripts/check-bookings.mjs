@@ -4,7 +4,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebas
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { addPayment, cancelBooking, covers, findMistake, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, toCsv, updateCleaning } from "../lib/bookings.ts";
+import { addPayment, cancelBooking, covers, findMistake, isUrgent, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, toCsv, updateCleaning } from "../lib/bookings.ts";
 
 const env = await initializeTestEnvironment({ projectId: "demo-forest-point", firestore: { rules: fs.readFileSync("firestore.rules", "utf8") } });
 await env.clearFirestore();
@@ -88,6 +88,12 @@ const csv = toCsv([{ id: ravi, ...(await read(`bookings/${ravi}`)), guest: '=HYP
 assert.equal(csv.length, 2);
 assert.ok(csv[1].includes(`"'=HYPERLINK(""x"")"`), csv[1]);
 assert.ok(csv[1].includes(`"'+919876543210","","20000","20000"`), csv[1]);
+
+// A clean is urgent only when new guests arrive in that house the same day
+const next = [{ ...stay({ checkIn: "2027-01-12", checkOut: "2027-01-13" }), paid: false }];
+assert.ok(isUrgent({ house: "solai-vana", due: "2027-01-12" }, next));
+assert.ok(!isUrgent({ house: "kasthuri-vana", due: "2027-01-12" }, next));
+assert.ok(!isUrgent({ house: "solai-vana", due: "2027-01-12" }, [{ ...next[0], status: "cancelled" }]));
 
 await assertSucceeds(getDoc(doc(caretaker, "users/ct@example.com")));
 

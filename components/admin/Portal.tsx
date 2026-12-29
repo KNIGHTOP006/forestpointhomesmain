@@ -5,6 +5,7 @@ import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 import { auth, db } from "@/lib/firebase";
+import Caretaker from "./Caretaker";
 import Owner from "./Owner";
 
 type Session = { state: "loading" | "out" } | { state: "in"; email: string; role?: string } | { state: "failed"; email: string; message: string };
@@ -56,6 +57,7 @@ export default function Portal({ photos }: { photos: Record<string, string> }) {
   }
 
   if (session.state === "in" && session.role === "owner") return <Owner photos={photos} email={session.email} onSignOut={() => signOut(auth)} />;
+  if (session.state === "in" && session.role === "caretaker") return <Caretaker email={session.email} onSignOut={() => signOut(auth)} />;
 
   return (
     <main id="main" tabIndex={-1} className="pad-x mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 py-12 outline-none">
@@ -73,8 +75,6 @@ export default function Portal({ photos }: { photos: Record<string, string> }) {
         <>
           {session.state === "failed" ? (
             <p role="alert">{session.message}</p>
-          ) : session.role === "caretaker" ? (
-            <h1 className="font-display text-4xl">Caretaker portal</h1>
           ) : (
             <>
               <h1 className="font-display text-4xl">No access</h1>

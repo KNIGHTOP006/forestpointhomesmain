@@ -19,6 +19,7 @@ export type Payment = { phone: string; total: number; source?: string; entries: 
 export type Money = { phone: string; total: number; source?: string; payment?: Entry };
 
 export const EXTRAS = ["Campfire", "BBQ", "Cook / meals", "Trek", "Early check-in", "Late check-out"];
+export const CLEAN_STEPS = ["Bedrooms", "Bathrooms", "Kitchen", "Linen", "Outside area"];
 export const SOURCES = ["Call", "WhatsApp", "Instagram", "Friend", "Returning guest", "Other"];
 export type Cleaning = { house: string; due: string; bookingId: string; status: "pending" | "cleaning" | "ready"; done: string[] };
 export type Problem = { house: string; note: string; fixed: boolean };
@@ -38,6 +39,10 @@ export function nights(checkIn: string, checkOut: string) {
 }
 
 export const received = (p: Payment) => p.entries.reduce((sum, e) => sum + e.amount, 0);
+
+/** Urgent: new guests arrive in the same house on the day the last ones leave (out by 11 AM, in at 2 PM). */
+export const isUrgent = (c: Pick<Cleaning, "house" | "due">, bookings: Booking[]) =>
+  bookings.some((b) => b.status === "confirmed" && b.checkIn === c.due && b.houses.includes(c.house));
 
 /** "kasthuri-vana" → "Kasthuri Vana", the same as the names in content/site.ts. */
 export const houseName = (slug: string) => slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
