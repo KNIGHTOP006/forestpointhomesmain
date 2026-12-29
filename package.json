@@ -4,14 +4,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "check": "node scripts/check-ui.mjs"
+    "check": "node scripts/check-ui.mjs",
+    "check:bookings": "npx firebase-tools emulators:exec --only firestore --project demo-forest-point \"node scripts/check-bookings.mjs\""
   },
   "dependencies": {
+    "firebase": "^13.5.1",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

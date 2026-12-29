@@ -7,3 +7,6 @@ media-originals
 
 .vercel
 .env*
+
+# Firebase emulator
+*-debug.log

@@ -40,6 +40,14 @@ How the house folders work:
 - Any number of photos works. With only one photo, the small card and row hide themselves.
 - Photos are not resized by the server, so **export them at the sizes above**. A 5 MB phone photo would make the page slow.
 
+## Admin portal (being built)
+
+- `/admin` is the sign-in page (`components/admin/Portal.tsx`); `lib/firebase.ts` connects it to Firebase.
+- `lib/bookings.ts` holds every change made to the Firebase database; `firestore.rules` decides who may do it.
+- Set up once: `npm install firebase && npm install -D @firebase/rules-unit-testing`
+- Test: `npm run check:bookings` (needs Java 21+ and Node 22.18+; runs on a local copy, never real bookings).
+- This repository is public: never commit guest details, passwords or service-account keys.
+
 ## Deploy (Vercel)
 
 1. Put this folder in a GitHub repository (GitHub Desktop: *Add existing repository* → *Publish*).

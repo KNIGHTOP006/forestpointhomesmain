@@ -1,0 +1,63 @@
+rules_version = '2';
+// Who may read or change what. Sign-in is with Google. Roles are set by hand in the Firebase console:
+// users/{Gmail address, in small letters} = { role: "owner" | "caretaker" }.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.role;
+    }
+    // Verified only, so nobody can register someone else's address and take their role.
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function owner() {
+      return signedIn() && role() == 'owner';
+    }
+    function staff() {
+      return signedIn() && role() in ['owner', 'caretaker'];
+    }
+
+    match /users/{email} {
+      allow get: if signedIn() && request.auth.token.email == email;
+    }
+
+    // No delete: bookings are cancelled, so their payments stay on record.
+    match /bookings/{id} {
+      allow read: if staff();
+      allow create, update: if owner();
+    }
+
+    match /payments/{id} {
+      allow read, create, update: if owner();
+    }
+
+    // No update: a taken night can never be overwritten, so a double booking is refused here too.
+    match /nights/{id} {
+      allow read, create, delete: if owner();
+    }
+
+    match /cleaning/{id} {
+      allow read: if staff();
+      allow create, delete: if owner();
+      allow update: if owner() || (staff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'done'])
+        && request.resource.data.status in ['pending', 'cleaning', 'ready']
+        && request.resource.data.done is list
+        && request.resource.data.done.size() <= 20);
+    }
+
+    match /problems/{id} {
+      allow read: if staff();
+      allow create: if staff()
+        && request.resource.data.keys().hasOnly(['house', 'note', 'fixed', 'at'])
+        && request.resource.data.house is string
+        && request.resource.data.house.size() <= 40
+        && request.resource.data.note is string
+        && request.resource.data.note.size() > 0
+        && request.resource.data.note.size() <= 500
+        && request.resource.data.fixed == false
+        && request.resource.data.at == request.time;
+      allow update: if owner();
+    }
+  }
+}
