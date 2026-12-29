@@ -1,15 +1,17 @@
 import Image from "next/image";
 import { Fragment, type CSSProperties } from "react";
 import { site } from "@/content/site";
-import type { Photo } from "@/lib/media";
+import type { Photo, Video } from "@/lib/media";
 import EnquireButton from "./EnquireButton";
 import HeroVideo from "./HeroVideo";
+import PropertyTour from "./PropertyTour";
 
 const words = site.hero.title.split(" ");
 const order = (i: number) => ({ "--i": i }) as CSSProperties; // stagger slot for the CSS entrance
 
-/** `video`: optional .mp4/.webm from public/images/hero; `photo` is then its poster (and the fallback). */
-export default function Hero({ photo, video }: { photo: Photo; video?: string }) {
+/** `video`: optional .mp4/.webm from public/images/hero; `photo` is then its poster (and the fallback).
+ *  `tour`: optional property tour from public/images/property, opened by a hero button. */
+export default function Hero({ photo, video, tour }: { photo: Photo; video?: string; tour?: Video }) {
   return (
     <section id="top" className="relative flex h-svh min-h-[560px] items-end overflow-hidden bg-forest">
       <div className="hero-photo absolute inset-0">
@@ -35,6 +37,7 @@ export default function Hero({ photo, video }: { photo: Photo; video?: string })
         <div className="enter-rise flex flex-wrap gap-3" style={order(words.length + 3)}>
           <EnquireButton className="bg-mud text-forest-deep hover:bg-white">{site.hero.cta}</EnquireButton>
           <a href="#houses" className="btn border border-white/60 text-white hover:bg-white/10">{site.hero.secondary}</a>
+          {tour && <PropertyTour video={tour} />}
         </div>
       </div>
       {video && <HeroVideo />}

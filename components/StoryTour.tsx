@@ -12,8 +12,9 @@ const HOLD_MS = 200; // a press longer than this pauses (Instagram-style) instea
  * One progress bar per room from house.tour; tap right = next room, tap left = previous,
  * press and hold = pause. Stops at tour.end, before the video's own end card.
  * `start`: the second to open at (a room's start), or null when closed.
+ * `wide`: a landscape video (the property tour): fills the screen width and is letterboxed, not cropped.
  */
-export default function StoryTour({ house, video, start, onClose }: { house: House; video: Video; start: number | null; onClose: () => void }) {
+export default function StoryTour({ house, video, start, onClose, wide }: { house: Pick<House, "name" | "message" | "tour">; video: Video; start: number | null; onClose: () => void; wide?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const hold = useRef<{ timer: number; held: boolean } | null>(null);
@@ -106,7 +107,7 @@ export default function StoryTour({ house, video, start, onClose }: { house: Hou
       }}
       className="m-0 h-dvh max-h-none w-screen max-w-none bg-black p-0 text-mud backdrop:bg-transparent"
     >
-      <div className="relative mx-auto h-full w-full max-w-[calc(100dvh*9/16)] overflow-hidden md:rounded-2xl">
+      <div className={`relative mx-auto h-full w-full overflow-hidden ${wide ? "" : "max-w-[calc(100dvh*9/16)] md:rounded-2xl"}`}>
         <video
           ref={player}
           src={open ? video.src : undefined}
@@ -118,7 +119,7 @@ export default function StoryTour({ house, video, start, onClose }: { house: Hou
           onPause={() => setPaused(true)}
           onLoadedMetadata={(e) => !house.tour && setEnd(e.currentTarget.duration)}
           aria-hidden="true"
-          className="absolute inset-0 size-full object-cover"
+          className={`absolute inset-0 size-full ${wide ? "object-contain" : "object-cover"}`}
         />
 
         {zone("Previous room", prev, "left-0 w-1/3")}

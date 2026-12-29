@@ -43,7 +43,14 @@ export const site = {
     subtitle: "Three mud homes on a forest cliff, 5 km from Bannerghatta Circle, Bengaluru.",
     cta: "Book Now",
     secondary: "See the houses",
+    tourButton: "Watch the property tour",
   },
+  /** Drone tour of the whole property (public/images/property). Same shape as a house tour. */
+  tour: {
+    name: "Forest Point Homes",
+    message: "Hi, I watched the property tour and would like to check dates at Forest Point Homes",
+    tour: { end: 74, parts: [{ at: 0, label: "Entrance" }, { at: 8, label: "The houses" }, { at: 24, label: "Garden and orchard" }, { at: 52, label: "The land" }, { at: 60, label: "Back to the houses" }] },
+  } as Pick<House, "name" | "message" | "tour">,
   intro: {
     label: "A forest stay near Bannerghatta",
     heading: "Wake up on the edge of the forest, just outside the city.",

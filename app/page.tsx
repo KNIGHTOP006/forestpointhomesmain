@@ -23,7 +23,7 @@ export default function Home() {
       <Header />
       <main id="main" tabIndex={-1} className="outline-none">
         <Loader>
-          <Hero photo={getPhotos("hero", site.name)[0]} video={getVideo("hero")?.src} />
+          <Hero photo={getPhotos("hero", site.name)[0]} video={getVideo("hero")?.src} tour={getVideo("property")} />
         </Loader>
         <Intro />
         <section id="houses" className="pad-x mx-auto max-w-[1328px] pb-24 md:pb-[140px]">
