@@ -1,15 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { site } from "@/content/site";
-import { EXTRAS, SOURCES, addPayment, cancelBooking, covers, guestMessage, houseName, nights, received, rupees, samePhone, saveBooking, shareText, showDate, waNumber, type Stay } from "@/lib/bookings";
+import { EXTRAS, SOURCES, addPayment, cancelBooking, covers, houseName, nights, received, rupees, samePhone, saveBooking, shareText, showDate, type Stay } from "@/lib/bookings";
 import { db } from "@/lib/firebase";
 import { weeksOf } from "./Calendar";
 import { MonthSwitch, monthName } from "./Money";
+import GuestSend from "./GuestSend";
 import { HouseTags, PageTitle, houses, today, type Data } from "./Owner";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
-const place = { name: site.name, maps: site.location.mapsUrl };
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -296,17 +295,15 @@ export default function BookingForm({ data, photos, id, checkIn, open, done }: {
       )}
 
       {old && !cancelled && (
-        <Card title="Send on WhatsApp">
-          <div className="flex flex-wrap gap-3">
-            <a href={wa(shareText(old))} target="_blank" rel="noopener noreferrer" className="btn bg-forest text-mud">To the caretaker</a>
-            {old.status === "confirmed" && pay && (
-              <a href={wa(guestMessage("confirm", old, pay, place), waNumber(pay.phone))} target="_blank" rel="noopener noreferrer" className="btn border border-forest/30 text-forest">Confirmation to guest</a>
-            )}
-            {old.status === "confirmed" && pay && left > 0 && (
-              <a href={wa(guestMessage("reminder", old, pay, place), waNumber(pay.phone))} target="_blank" rel="noopener noreferrer" className="btn border border-forest/30 text-forest">Balance reminder to guest</a>
-            )}
-          </div>
-          <p className="text-sm text-ink-soft">The caretaker's message has the dates, guests, extras and notes, and says "Payment done" or "Check with owner". It never shows amounts or the phone number. You see each message in WhatsApp before you send it.</p>
+        <>
+        {old.status === "confirmed" && pay && (
+          <Card title="Send to the guest">
+            <GuestSend b={old} p={pay} photos={photos} />
+          </Card>
+        )}
+        <Card title="Caretaker">
+          <a href={wa(shareText(old))} target="_blank" rel="noopener noreferrer" className="btn justify-self-start bg-forest text-mud">Share with caretaker on WhatsApp</a>
+          <p className="text-sm text-ink-soft">The caretaker's message has the dates, guests, extras and notes, and says "Payment done" or "Check with owner". It never shows amounts or the phone number.</p>
           <div className="flex flex-wrap items-center gap-2 border-t border-sand/70 pt-4">
             <HouseTags slugs={old.houses} />
             <button type="button" onClick={cancel} disabled={busy} className="btn ml-auto min-h-11 px-4 text-laterite underline-offset-4 hover:underline">
@@ -314,6 +311,7 @@ export default function BookingForm({ data, photos, id, checkIn, open, done }: {
             </button>
           </div>
         </Card>
+        </>
       )}
     </div>
   );

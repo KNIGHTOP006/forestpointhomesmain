@@ -19,6 +19,10 @@ export type Payment = { phone: string; total: number; source?: string; entries: 
 export type Money = { phone: string; total: number; source?: string; payment?: Entry };
 
 export const EXTRAS = ["Campfire", "BBQ", "Cook / meals", "Trek", "Early check-in", "Late check-out"];
+/** Each extra costs this, paid to the caretaker on site. It is not part of the booking total. */
+export const EXTRA_FEE = 500;
+export const extrasFee = (extras: string[]) =>
+  extras.length === 1 ? `${rupees(EXTRA_FEE)}, paid to the caretaker on site` : `${rupees(EXTRA_FEE)} each (${rupees(EXTRA_FEE * extras.length)}), paid to the caretaker on site`;
 export const CLEAN_STEPS = ["Bedrooms", "Bathrooms", "Kitchen", "Linen", "Outside area"];
 export const SOURCES = ["Call", "WhatsApp", "Instagram", "Friend", "Returning guest", "Other"];
 export type Cleaning = { house: string; due: string; bookingId: string; status: "pending" | "cleaning" | "ready"; done: string[] };
@@ -85,7 +89,7 @@ export function guestMessage(kind: "confirm" | "reminder", b: Booking, p: Paymen
     `${b.houses.map(houseName).join(" + ")}, ${b.guests} guests`,
     `Check-in: ${showDate(b.checkIn)}, 2 PM`,
     `Check-out: ${showDate(b.checkOut)}, 11 AM`,
-    b.extras?.length && `Extras: ${b.extras.join(", ")}`,
+    b.extras?.length && `Extras: ${b.extras.join(", ")}: ${extrasFee(b.extras)}`,
     `Total: ${rupees(p.total)}. Received: ${rupees(received(p))}.`,
     balance,
     `Location: ${place.maps}`,

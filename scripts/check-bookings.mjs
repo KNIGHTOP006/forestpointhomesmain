@@ -4,6 +4,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebas
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { bookingRef, caption, cardText, jpegToPdf } from "../lib/card.ts";
 import { addPayment, cancelBooking, covers, findMistake, isUrgent, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, toCsv, updateCleaning } from "../lib/bookings.ts";
 
 const env = await initializeTestEnvironment({ projectId: "demo-forest-point", firestore: { rules: fs.readFileSync("firestore.rules", "utf8") } });
@@ -88,6 +89,32 @@ const csv = toCsv([{ id: ravi, ...(await read(`bookings/${ravi}`)), guest: '=HYP
 assert.equal(csv.length, 2);
 assert.ok(csv[1].includes(`"'=HYPERLINK(""x"")"`), csv[1]);
 assert.ok(csv[1].includes(`"'+919876543210","","20000","20000"`), csv[1]);
+
+// Documents for the guest: the right facts on each, and a PDF whose index points at its parts
+const guest = { id: "abcdef123", ...stay({ extras: ["Campfire"] }), paid: false };
+const where = { name: "Forest Point Homes", location: "Begihalli", maps: "https://maps.example", phone: "+91 96113 00422", domain: "forestpointhomes.in" };
+const card = (kind, p = owed) => cardText(kind, guest, p, where);
+assert.equal(card("confirm").ref, "FP-ABCDEF");
+assert.deepEqual(card("confirm").rows.find((r) => r[0] === "Balance"), ["Balance", "₹15,000, by UPI before check-in"]);
+assert.ok(card("confirm").rows.some((r) => r[1] === "Campfire"));
+assert.deepEqual(card("confirm").rows.find((r) => r[0] === "Extras fee"), ["Extras fee", "₹500, paid to the caretaker on site"]);
+assert.ok(!card("receipt").rows.some((r) => r[0] === "Extras fee"));
+assert.match(caption("checkin", { ...guest, extras: ["Campfire", "BBQ"] }, owed, where), /Extras: Campfire, BBQ: ₹500 each \(₹1,000\), paid to the caretaker/);
+assert.match(guestMessage("confirm", { ...guest, extras: ["Trek"] }, owed, where), /Extras: Trek: ₹500, paid to the caretaker on site/);
+assert.ok(!/₹/.test(shareText({ ...guest, extras: ["Campfire"] })), "caretaker message stays without amounts");
+assert.match(card("receipt").lead, /₹5,000 received on .*1 Jan 2027/);
+assert.ok(card("checkin").notes.some((n) => n.head === "Food"));
+assert.equal(card("paid", { ...owed, entries: [{ amount: 20000, ref: "", on: "2027-01-02" }] }).rows.at(-1)[1], "₹20,000");
+assert.match(caption("checkin", guest, owed, where), /maps\.example/);
+const jpeg = new Uint8Array([0xff, 0xd8, 1, 2, 3, 0xff, 0xd9]);
+const pdf = Buffer.from(jpegToPdf(jpeg, 1080, 1600));
+const text = pdf.toString("latin1");
+assert.ok(text.startsWith("%PDF-1.4") && text.endsWith("%%EOF\n"));
+const xrefAt = Number(text.match(/startxref\n(\d+)/)[1]);
+assert.ok(text.slice(xrefAt).startsWith("xref"));
+const offsets = text.slice(xrefAt).match(/^\d{10} 00000 n $/gm).map((l) => Number(l.slice(0, 10)));
+offsets.forEach((o, i) => assert.ok(text.slice(o).startsWith(`${i + 1} 0 obj`), `object ${i + 1}`));
+assert.ok(pdf.includes(Buffer.from(jpeg)));
 
 // A clean is urgent only when new guests arrive in that house the same day
 const next = [{ ...stay({ checkIn: "2027-01-12", checkOut: "2027-01-13" }), paid: false }];
