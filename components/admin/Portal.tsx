@@ -5,13 +5,14 @@ import { doc, getDoc } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import { site } from "@/content/site";
 import { auth, db } from "@/lib/firebase";
+import Owner from "./Owner";
 
 type Session = { state: "loading" | "out" } | { state: "in"; email: string; role?: string } | { state: "failed"; email: string; message: string };
 
 const code = (e: unknown) => (e as { code?: string }).code ?? "unknown error";
 
 /** Decides which screen to show. This is only for convenience: firestore.rules is what protects the data. */
-export default function Portal() {
+export default function Portal({ photos }: { photos: Record<string, string> }) {
   const [session, setSession] = useState<Session>({ state: "loading" });
   const [error, setError] = useState("");
 
@@ -54,6 +55,8 @@ export default function Portal() {
     }
   }
 
+  if (session.state === "in" && session.role === "owner") return <Owner photos={photos} email={session.email} onSignOut={() => signOut(auth)} />;
+
   return (
     <main id="main" tabIndex={-1} className="pad-x mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 py-12 outline-none">
       <p className="eyebrow text-label">{site.name}</p>
@@ -70,8 +73,6 @@ export default function Portal() {
         <>
           {session.state === "failed" ? (
             <p role="alert">{session.message}</p>
-          ) : session.role === "owner" ? (
-            <h1 className="font-display text-4xl">Owner portal</h1>
           ) : session.role === "caretaker" ? (
             <h1 className="font-display text-4xl">Caretaker portal</h1>
           ) : (

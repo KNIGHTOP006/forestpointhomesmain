@@ -4,7 +4,7 @@ import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebas
 import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { addPayment, cancelBooking, findMistake, markFixed, nights, reportProblem, saveBooking, updateCleaning } from "../lib/bookings.ts";
+import { addPayment, cancelBooking, covers, findMistake, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, toCsv, updateCleaning } from "../lib/bookings.ts";
 
 const env = await initializeTestEnvironment({ projectId: "demo-forest-point", firestore: { rules: fs.readFileSync("firestore.rules", "utf8") } });
 await env.clearFirestore();
@@ -20,7 +20,7 @@ const impostor = env.authenticatedContext("u4", { email: "me@example.com", email
 const nobody = env.unauthenticatedContext().firestore();
 
 const read = async (path) => (await getDoc(doc(owner, path))).data();
-const stay = (over) => ({ status: "confirmed", guest: "Ravi", guests: 9, houses: ["solai-vana"], checkIn: "2027-01-10", checkOut: "2027-01-12", notes: "", ...over });
+const stay = (over) => ({ status: "confirmed", guest: "Ravi", guests: 9, houses: ["solai-vana"], checkIn: "2027-01-10", checkOut: "2027-01-12", notes: "", extras: [], ...over });
 const money = { phone: "+91 98765 43210", total: 20000, payment: { amount: 5000, ref: "UPI1", on: "2026-12-24" } };
 
 // Dates and form mistakes
@@ -63,6 +63,31 @@ assert.equal((await read(`payments/${ravi}`)).entries.length, 1);
 await assert.rejects(addPayment(owner, ravi, { amount: 15001, ref: "", on: "2027-01-10" }), /more than the total/);
 await addPayment(owner, ravi, { amount: 15000, ref: "UPI2", on: "2027-01-10" });
 assert.equal((await read(`bookings/${ravi}`)).paid, true);
+
+// Owner screens: names, nights, the caretaker's WhatsApp message (no amounts or phone) and the backup file
+assert.equal(houseName("kasthuri-vana"), "Kasthuri Vana");
+assert.ok(covers(stay(), "2027-01-11") && !covers(stay(), "2027-01-12"));
+const share = shareText({ ...stay({ notes: "Gate code 12", extras: ["Campfire", "BBQ"] }), paid: true });
+assert.match(share, /^Solai Vana: Ravi, 9 guests\nArrive .*10 Jan, 2 PM\nLeave .*12 Jan, 11 AM\nPayment done\nExtras: Campfire, BBQ\nNotes: Gate code 12$/);
+assert.ok(!/₹|9876/.test(share));
+assert.ok(samePhone("+91 98765 43210", "9876543210") && !samePhone("9876543210", "9876543211"));
+assert.equal(waNumber("98765 43210"), "919876543210");
+assert.equal(waNumber("+44 7700 900123"), "447700900123");
+const place = { name: "Forest Point Homes", maps: "https://maps.example" };
+const owed = { phone: "+919876543210", total: 20000, entries: [{ amount: 5000, ref: "", on: "2027-01-01" }] };
+assert.match(guestMessage("confirm", { ...stay(), paid: false }, owed, place), /confirmed[\s\S]*Received: ₹5,000[\s\S]*Balance: ₹15,000/);
+assert.match(guestMessage("reminder", { ...stay(), paid: false }, owed, place), /balance of ₹15,000/);
+const sum = monthSummary(
+  [{ id: "x", ...stay({ checkIn: "2027-01-30", checkOut: "2027-02-02", houses: ["solai-vana", "bangaru-vana"] }), paid: false }, { id: "y", ...stay({ status: "blocked" }), paid: false }],
+  { x: owed },
+  "2027-01",
+);
+assert.deepEqual(sum, { days: 31, stays: 1, received: 5000, due: 15000, nights: { "solai-vana": 2, "bangaru-vana": 2 } });
+assert.match(shareText({ ...stay(), paid: false }), /Check with owner/);
+const csv = toCsv([{ id: ravi, ...(await read(`bookings/${ravi}`)), guest: '=HYPERLINK("x")' }], { [ravi]: await read(`payments/${ravi}`) }).split("\r\n");
+assert.equal(csv.length, 2);
+assert.ok(csv[1].includes(`"'=HYPERLINK(""x"")"`), csv[1]);
+assert.ok(csv[1].includes(`"'+919876543210","","20000","20000"`), csv[1]);
 
 await assertSucceeds(getDoc(doc(caretaker, "users/ct@example.com")));
 
