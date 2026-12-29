@@ -3,7 +3,7 @@ import { Fragment, type CSSProperties } from "react";
 import { site } from "@/content/site";
 import type { Photo, Video } from "@/lib/media";
 import EnquireButton from "./EnquireButton";
-import HeroVideo from "./HeroVideo";
+import HeroVideo, { DriftPause } from "./HeroVideo";
 import PropertyTour from "./PropertyTour";
 
 const words = site.hero.title.split(" ");
@@ -40,7 +40,7 @@ export default function Hero({ photo, video, tour }: { photo: Photo; video?: str
           {tour && <PropertyTour video={tour} />}
         </div>
       </div>
-      {video && <HeroVideo />}
+      {video ? <HeroVideo /> : <DriftPause />}
     </section>
   );
 }

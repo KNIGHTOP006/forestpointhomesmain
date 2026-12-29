@@ -80,6 +80,10 @@ html[data-loader] .hero-photo { animation: photo-in 1000ms var(--ease-forest) bo
   .enter-words .word, .enter-rise { animation: rise 700ms var(--ease-forest) both; animation-delay: calc(300ms + var(--i) * 60ms); }
   html[data-loader] :is(.enter-down, .enter-words .word, .enter-rise) { animation-play-state: paused; }
 
+  /* Hero photo drifts slowly (a still photo, not a video). The pause button sets #top[data-still]. */
+  .hero-photo > img { animation: drift 24s ease-in-out infinite alternate; }
+  #top[data-still] .hero-photo > img { animation-play-state: paused; }
+
   /* Story cards: .fx is added by StoryCards.tsx once React runs, so without JS everything shows. */
   .fx .story-window { clip-path: inset(14% round 50%); transition: clip-path 800ms var(--ease-forest); }
   .fx .story-card.is-in .story-window { clip-path: inset(0 round 0); }
@@ -99,3 +103,4 @@ html[data-loader] .hero-photo { animation: photo-in 1000ms var(--ease-forest) bo
 @keyframes slide-down { from { transform: translateY(-100%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(0.5em); } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.08) translate(-1.5%, -1%); } }
