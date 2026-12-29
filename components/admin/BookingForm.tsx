@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { EXTRAS, SOURCES, addPayment, cancelBooking, covers, houseName, nights, received, rupees, samePhone, saveBooking, shareText, showDate, type Stay } from "@/lib/bookings";
 import { db } from "@/lib/firebase";
 import { weeksOf } from "./Calendar";
@@ -10,9 +10,9 @@ import { HouseTags, PageTitle, houses, today, type Data } from "./Owner";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section className="card grid gap-4 p-5">
+    <section id={id} tabIndex={id ? -1 : undefined} className="card grid scroll-mt-24 gap-4 p-5 outline-none">
       <h2 className="eyebrow text-label">{title}</h2>
       {children}
     </section>
@@ -72,7 +72,7 @@ function RangePicker({ start, end, taken, set }: { start: string; end: string; t
 }
 
 /** Adds a booking or a block of dates, or changes one: houses, dates, guest, money, extras, then payments and messages. */
-export default function BookingForm({ data, photos, id, checkIn, open, done }: { data: Data; photos: Record<string, string>; id?: string; checkIn?: string; open: (id: string) => void; done: () => void }) {
+export default function BookingForm({ data, photos, id, checkIn, send, open, done }: { data: Data; photos: Record<string, string>; id?: string; checkIn?: string; send?: boolean; open: (id: string, send?: boolean) => void; done: () => void }) {
   const old = id ? data.bookings.find((b) => b.id === id) : undefined;
   const pay = id ? data.payments[id] : undefined;
   const [f, setF] = useState({
@@ -96,7 +96,17 @@ export default function BookingForm({ data, photos, id, checkIn, open, done }: {
   const set = (key: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [key]: e.target.value });
   const toggle = (list: string[], item: string) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
 
-  if (id && !old) return <p role="alert" className="card p-5">This booking was not found.</p>;
+  // Just saved: jump to "Send to the guest" once the booking and its payments have arrived.
+  const ready = !!(send && old && pay);
+  useEffect(() => {
+    if (!ready) return;
+    const card = document.getElementById("send-to-guest");
+    card?.scrollIntoView({ block: "start" });
+    card?.focus({ preventScroll: true });
+  }, [ready]);
+
+  // Bookings are never deleted, so a missing one is a new save still arriving from the database.
+  if (id && !old) return <p role="status" className="card p-5">Loading the booking…</p>;
   const cancelled = old?.status === "cancelled";
   const blocked = f.status === "blocked";
 
@@ -126,7 +136,11 @@ export default function BookingForm({ data, photos, id, checkIn, open, done }: {
       checkIn: f.checkIn, checkOut: f.checkOut, notes: f.notes.trim(), extras: blocked ? [] : f.extras,
     };
     const payment = !id && f.amount ? { amount: Number(f.amount), ref: f.ref.trim(), on: f.on } : undefined;
-    run(() => saveBooking(db, stay, blocked ? undefined : { phone: f.phone, total: Number(f.total), source: f.source, payment }, id), done);
+    run(async () => {
+      const saved = await saveBooking(db, stay, blocked ? undefined : { phone: f.phone, total: Number(f.total), source: f.source, payment }, id);
+      if (!id && !blocked) open(saved, true); // new guest booking: straight to sending it
+      else done();
+    });
   }
 
   function addMoney(e: React.FormEvent) {
@@ -297,7 +311,8 @@ export default function BookingForm({ data, photos, id, checkIn, open, done }: {
       {old && !cancelled && (
         <>
         {old.status === "confirmed" && pay && (
-          <Card title="Send to the guest">
+          <Card title="Send to the guest" id="send-to-guest">
+            {send && <p role="status" className="rounded-xl bg-forest/10 px-4 py-3 font-medium text-forest">Booking saved. Send the confirmation to the guest:</p>}
             <GuestSend b={old} p={pay} photos={photos} />
           </Card>
         )}

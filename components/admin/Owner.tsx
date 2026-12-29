@@ -11,7 +11,7 @@ import Money from "./Money";
 
 export type Row = Booking & { id: string };
 export type Data = { bookings: Row[]; payments: Record<string, Payment>; cleaning: (Cleaning & { id: string })[]; problems: (Problem & { id: string })[] };
-type View = { name: "today" | "calendar" | "bookings" | "money" | "form"; id?: string; checkIn?: string };
+type View = { name: "today" | "calendar" | "bookings" | "money" | "form"; id?: string; checkIn?: string; send?: boolean };
 
 export const houses = site.houses.list;
 /** One colour per house, used everywhere in the portal. Names are always shown too, so colour is never the only clue. */
@@ -52,7 +52,7 @@ export default function Owner({ email, photos, onSignOut }: { email: string; pho
     setView(next);
     scrollTo({ top: 0 });
   };
-  const open = (id: string) => go({ name: "form", id });
+  const open = (id: string, send = false) => go({ name: "form", id, send });
 
   return (
     <div className="min-h-dvh pb-24 md:pb-0">
@@ -97,7 +97,7 @@ export default function Owner({ email, photos, onSignOut }: { email: string; pho
         ) : view.name === "money" ? (
           <Money data={data} open={open} />
         ) : (
-          <BookingForm key={view.id ?? `new-${view.checkIn}`} data={data} photos={photos} id={view.id} checkIn={view.checkIn} open={open} done={() => go({ name: "bookings" })} />
+          <BookingForm key={view.id ?? `new-${view.checkIn}`} data={data} photos={photos} id={view.id} checkIn={view.checkIn} send={view.send} open={open} done={() => go({ name: "bookings" })} />
         )}
       </main>
     </div>
