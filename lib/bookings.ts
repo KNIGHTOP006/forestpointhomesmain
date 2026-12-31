@@ -24,9 +24,13 @@ export const EXTRA_FEE = 500;
 export const extrasFee = (extras: string[]) =>
   extras.length === 1 ? `${rupees(EXTRA_FEE)}, paid to the caretaker on site` : `${rupees(EXTRA_FEE)} each (${rupees(EXTRA_FEE * extras.length)}), paid to the caretaker on site`;
 export const CLEAN_STEPS = ["Bedrooms", "Bathrooms", "Kitchen", "Linen", "Outside area"];
-export const SOURCES = ["Call", "WhatsApp", "Instagram", "Friend", "Returning guest", "Other"];
+export const SOURCES = ["Website", "Call", "WhatsApp", "Instagram", "Friend", "Returning guest", "Other"];
 export type Cleaning = { house: string; due: string; bookingId: string; status: "pending" | "cleaning" | "ready"; done: string[] };
 export type Problem = { house: string; note: string; fixed: boolean };
+
+import { houseName, nights, showDate } from "./dates.ts";
+import type { Request } from "./requests.ts";
+export { houseName, nights, showDate };
 
 const MAX_NIGHTS = 90; // keeps one save well under Firestore's request limits
 const isDate = (s: string) => {
@@ -35,12 +39,6 @@ const isDate = (s: string) => {
 };
 const isRupees = (n: number) => Number.isInteger(n) && n > 0;
 
-/** Nights slept in the house. The check-out date is not one, so a new guest can arrive that afternoon. */
-export function nights(checkIn: string, checkOut: string) {
-  const out: string[] = [];
-  for (let d = new Date(`${checkIn}T00:00:00Z`); d.toISOString().slice(0, 10) < checkOut; d.setUTCDate(d.getUTCDate() + 1)) out.push(d.toISOString().slice(0, 10));
-  return out;
-}
 
 export const received = (p: Payment) => p.entries.reduce((sum, e) => sum + e.amount, 0);
 
@@ -48,12 +46,8 @@ export const received = (p: Payment) => p.entries.reduce((sum, e) => sum + e.amo
 export const isUrgent = (c: Pick<Cleaning, "house" | "due">, bookings: Booking[]) =>
   bookings.some((b) => b.status === "confirmed" && b.checkIn === c.due && b.houses.includes(c.house));
 
-/** "kasthuri-vana" → "Kasthuri Vana", the same as the names in content/site.ts. */
-export const houseName = (slug: string) => slug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 /** Is someone (or a block) in the house on the night of this day? */
 export const covers = (s: Stay | Booking, day: string) => s.checkIn <= day && day < s.checkOut;
-/** "2027-01-10" → "Sun, 10 Jan" */
-export const showDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** The WhatsApp message for the caretaker: never the phone number or amounts. */
 export function shareText(b: Booking) {
@@ -230,3 +224,11 @@ export const updateCleaning = (db: Firestore, id: string, change: Pick<Cleaning,
 export const reportProblem = (db: Firestore, house: string, note: string) => addDoc(collection(db, "problems"), { house, note: note.trim(), fixed: false, at: serverTimestamp() });
 
 export const markFixed = (db: Firestore, id: string) => updateDoc(doc(db, "problems", id), { fixed: true });
+
+/** Owner: a request was answered, turned into a booking, or set aside. */
+export const markRequest = (db: Firestore, id: string, status: "replied" | "booked" | "dismissed", bookingId?: string) =>
+  updateDoc(doc(db, "requests", id), bookingId ? { status, bookingId } : { status });
+
+/** Saves a request from the website's form; firestore.rules checks its shape. */
+export const submitRequest = (db: Firestore, r: Request) =>
+  addDoc(collection(db, "requests"), { ...r, name: r.name.trim(), phone: r.phone.trim(), note: r.note.trim(), status: "new", at: serverTimestamp() });

@@ -1,3 +1,4 @@
+import EnquiryForm from "@/components/EnquiryForm";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import HouseDeck from "@/components/HouseDeck";
@@ -21,6 +22,7 @@ export default function Home() {
     <>
       <script dangerouslySetInnerHTML={{ __html: boot }} />
       <Header />
+      <EnquiryForm />
       <main id="main" tabIndex={-1} className="outline-none">
         <Loader>
           <Hero photo={getPhotos("hero", site.name)[0]} video={getVideo("hero")?.src} tour={getVideo("property")} />

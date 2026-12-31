@@ -1,11 +1,12 @@
 // Tests lib/bookings.ts and firestore.rules with sample bookings, on a local copy of Firestore (never the real one).
 // Run: npm run check:bookings   (needs Java 21+ and Node 22.18+)
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { replyText, requestHouses, requestMistake, requestText } from "../lib/requests.ts";
 import { bookingRef, caption, cardText, jpegToPdf } from "../lib/card.ts";
-import { addPayment, cancelBooking, covers, findMistake, isUrgent, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, toCsv, updateCleaning } from "../lib/bookings.ts";
+import { addPayment, cancelBooking, covers, findMistake, isUrgent, guestMessage, houseName, monthSummary, samePhone, waNumber, markFixed, nights, reportProblem, saveBooking, shareText, submitRequest, toCsv, updateCleaning } from "../lib/bookings.ts";
 
 const env = await initializeTestEnvironment({ projectId: "demo-forest-point", firestore: { rules: fs.readFileSync("firestore.rules", "utf8") } });
 await env.clearFirestore();
@@ -144,6 +145,25 @@ await assertSucceeds(markFixed(owner, problem.id));
 // A finished clean survives an edit that does not move the check-out date
 await saveBooking(owner, stay({ houses: ["kasthuri-vana"], checkIn: "2027-01-11", checkOut: "2027-01-14", notes: "Campfire" }), { phone: money.phone, total: 20000 }, ravi);
 assert.equal((await read(job)).status, "ready");
+
+// Requests from the website: anyone can send a well-formed one; only the owner reads and updates them
+const ask = { name: " Priya ", phone: "+91 98450 12345", house: "solai-vana", checkIn: "2027-02-13", checkOut: "2027-02-15", guests: 8, note: "Birthday" };
+assert.equal(requestMistake(ask, "2027-01-01"), null);
+for (const bad of [{ name: "" }, { phone: "12" }, { checkIn: "2026-12-01" }, { checkOut: "2027-02-13" }, { guests: 0 }]) assert.ok(requestMistake({ ...ask, ...bad }, "2027-01-01"), JSON.stringify(bad));
+assert.match(requestText(ask, "Forest Point Homes"), /^Hi, I'd like to book at Forest Point Homes\.\nName: Priya\nDates: .*13 Feb 2027 to .*15 Feb 2027 \(2 nights\)\nHouse: Solai Vana\nGuests: 8\nNote: Birthday$/);
+assert.match(requestText({ ...ask, house: "all", note: "" }, "X"), /House: Whole property \(all three\)\nGuests: 8$/);
+assert.match(replyText(ask, "X"), /^Hi Priya,/);
+assert.deepEqual(requestHouses("all", ["a", "b"]), ["a", "b"]);
+assert.deepEqual(requestHouses("", ["a", "b"]), []);
+const sent = await assertSucceeds(submitRequest(nobody, ask));
+assert.equal((await read(`requests/${sent.id}`)).name, "Priya");
+const raw = (over) => addDoc(collection(nobody, "requests"), { ...ask, status: "new", at: serverTimestamp(), ...over });
+for (const bad of [{ status: "booked" }, { guests: 0 }, { guests: "8" }, { checkIn: "13/02/2027" }, { checkOut: "2027-02-12" }, { house: "villa" }, { note: "x".repeat(501) }, { phone: "call me" }, { extra: 1 }, { at: new Date() }])
+  await assertFails(raw(bad));
+for (const db of [nobody, stranger, caretaker]) await assertFails(getDoc(doc(db, `requests/${sent.id}`)));
+await assertFails(updateDoc(doc(caretaker, `requests/${sent.id}`), { status: "dismissed" }));
+await assertFails(updateDoc(doc(owner, `requests/${sent.id}`), { name: "Changed" }));
+await assertSucceeds(updateDoc(doc(owner, `requests/${sent.id}`), { status: "booked", bookingId: "x" }));
 
 // Strangers see nothing
 for (const db of [stranger, impostor, nobody]) for (const p of [`bookings/${ravi}`, `payments/${ravi}`, job, "users/me@example.com"]) await assertFails(getDoc(doc(db, p)));

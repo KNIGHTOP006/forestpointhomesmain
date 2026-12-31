@@ -161,7 +161,7 @@ export default function StoryTour({ house, video, start, onClose, wide }: { hous
           {finished && (
             <button onClick={() => seek(0)} className="btn border border-mud/60 text-mud hover:bg-white/10">Watch again</button>
           )}
-          <EnquireButton message={house.message} className="bg-mud text-forest-deep hover:bg-white">Ask about {house.name}</EnquireButton>
+          <EnquireButton message={house.message} house={"slug" in house ? String(house.slug) : ""} className="bg-mud text-forest-deep hover:bg-white">Ask about {house.name}</EnquireButton>
         </div>
       </div>
     </dialog>

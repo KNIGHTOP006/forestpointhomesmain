@@ -27,6 +27,9 @@ Everything else in `claude.md` (design tokens, plain language, 44px buttons, acc
 | `firestore.rules` | Who may read and change what |
 | `scripts/check-bookings.mjs` | Tests for the two files above (`npm run check:bookings`) |
 
+## Website requests (owner's decision, 31 December 2026)
+`claude.md` says every enquiry goes straight to WhatsApp. The owner asked for a short form first: every "Book Now" button (`EnquireButton`) is still a WhatsApp link, but `components/EnquiryForm.tsx` catches the tap, asks for dates, house, guests, name and phone, saves a `requests` document, then opens WhatsApp with the details written out (even if saving fails). They appear in the portal's Requests tab, with Reply on WhatsApp, Make booking and Dismiss.
+
 ## Database (Firestore)
 - `users/{Gmail address, small letters}`: `role` = `owner` or `caretaker`. Added by hand in the Firebase console.
 - `bookings/{id}`: guest, guests, houses, checkIn, checkOut, notes, status (`confirmed`, `blocked`, `cancelled`), paid. The caretaker can read these.
@@ -34,6 +37,7 @@ Everything else in `claude.md` (design tokens, plain language, 44px buttons, acc
 - `nights/{house}_{date}`: one per booked night, never updated, which is what stops double bookings. The check-out date is not a night.
 - `cleaning/{bookingId}_{house}`: due, status (`pending`, `cleaning`, `ready`), done. Created with the booking; show it from its due date.
 - `problems/{id}`: house, note, fixed, at.
+- `requests/{id}`: name, phone, house ("" = any, "all", or a slug), checkIn, checkOut, guests, note, status (`new`, `replied`, `booked`, `dismissed`), bookingId, at. Anyone can create one in exactly this shape; only the owner reads or updates it.
 
 ## Verified (29 December 2026)
 - `firebase` and `@firebase/rules-unit-testing` installed; `npm run build` passes with `/admin`.

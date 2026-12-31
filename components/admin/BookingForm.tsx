@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { EXTRAS, SOURCES, addPayment, cancelBooking, covers, houseName, nights, received, rupees, samePhone, saveBooking, shareText, showDate, type Stay } from "@/lib/bookings";
+import { EXTRAS, SOURCES, markRequest, addPayment, cancelBooking, covers, houseName, nights, received, rupees, samePhone, saveBooking, shareText, showDate, type Stay } from "@/lib/bookings";
 import { db } from "@/lib/firebase";
 import { weeksOf } from "./Calendar";
 import { MonthSwitch, monthName } from "./Money";
 import GuestSend from "./GuestSend";
-import { HouseTags, PageTitle, houses, today, type Data } from "./Owner";
+import { requestHouses } from "@/lib/requests";
+import { HouseTags, PageTitle, houses, today, type Ask, type Data } from "./Owner";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Something went wrong. Please try again.");
 
@@ -72,20 +73,20 @@ function RangePicker({ start, end, taken, set }: { start: string; end: string; t
 }
 
 /** Adds a booking or a block of dates, or changes one: houses, dates, guest, money, extras, then payments and messages. */
-export default function BookingForm({ data, photos, id, checkIn, send, open, done }: { data: Data; photos: Record<string, string>; id?: string; checkIn?: string; send?: boolean; open: (id: string, send?: boolean) => void; done: () => void }) {
+export default function BookingForm({ data, photos, id, checkIn, request, send, open, done }: { data: Data; photos: Record<string, string>; id?: string; checkIn?: string; request?: Ask; send?: boolean; open: (id: string, send?: boolean) => void; done: () => void }) {
   const old = id ? data.bookings.find((b) => b.id === id) : undefined;
   const pay = id ? data.payments[id] : undefined;
   const [f, setF] = useState({
     status: (old?.status === "blocked" ? "blocked" : "confirmed") as Stay["status"],
-    guest: old?.guest ?? "",
-    guests: old?.guests || 1,
-    houses: old?.houses ?? ([] as string[]),
-    checkIn: old?.checkIn ?? checkIn ?? "",
-    checkOut: old?.checkOut ?? "",
-    notes: old?.notes ?? "",
+    guest: old?.guest ?? request?.name ?? "",
+    guests: old?.guests || request?.guests || 1,
+    houses: old?.houses ?? (request ? requestHouses(request.house, houses.map((h) => h.slug)) : []),
+    checkIn: old?.checkIn ?? request?.checkIn ?? checkIn ?? "",
+    checkOut: old?.checkOut ?? request?.checkOut ?? "",
+    notes: old?.notes ?? request?.note ?? "",
     extras: old?.extras ?? ([] as string[]),
-    phone: pay?.phone ?? "",
-    source: pay?.source ?? "",
+    phone: pay?.phone ?? request?.phone ?? "",
+    source: pay?.source ?? (request ? "Website" : ""),
     total: pay ? String(pay.total) : "",
     amount: "",
     ref: "",
@@ -138,6 +139,7 @@ export default function BookingForm({ data, photos, id, checkIn, send, open, don
     const payment = !id && f.amount ? { amount: Number(f.amount), ref: f.ref.trim(), on: f.on } : undefined;
     run(async () => {
       const saved = await saveBooking(db, stay, blocked ? undefined : { phone: f.phone, total: Number(f.total), source: f.source, payment }, id);
+      if (request && !blocked) await markRequest(db, request.id, "booked", saved);
       if (!id && !blocked) open(saved, true); // new guest booking: straight to sending it
       else done();
     });

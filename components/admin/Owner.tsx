@@ -5,13 +5,16 @@ import { useEffect, useState, type ReactNode } from "react";
 import { site } from "@/content/site";
 import { covers, houseName, isUrgent, markFixed, received, rupees, showDate, toCsv, type Booking, type Cleaning, type Payment, type Problem } from "@/lib/bookings";
 import { db } from "@/lib/firebase";
+import type { Saved } from "@/lib/requests";
 import BookingForm from "./BookingForm";
 import Calendar from "./Calendar";
 import Money from "./Money";
+import Requests from "./Requests";
 
 export type Row = Booking & { id: string };
-export type Data = { bookings: Row[]; payments: Record<string, Payment>; cleaning: (Cleaning & { id: string })[]; problems: (Problem & { id: string })[] };
-type View = { name: "today" | "calendar" | "bookings" | "money" | "form"; id?: string; checkIn?: string; send?: boolean };
+export type Ask = Saved & { id: string; at?: { toMillis: () => number } };
+export type Data = { bookings: Row[]; payments: Record<string, Payment>; cleaning: (Cleaning & { id: string })[]; problems: (Problem & { id: string })[]; requests: Ask[] };
+type View = { name: "today" | "calendar" | "bookings" | "requests" | "money" | "form"; id?: string; checkIn?: string; send?: boolean; request?: Ask };
 
 export const houses = site.houses.list;
 /** One colour per house, used everywhere in the portal. Names are always shown too, so colour is never the only clue. */
@@ -24,16 +27,17 @@ export function useData(money = true) {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    const parts: Partial<Data> = money ? {} : { payments: {} };
+    const parts: Partial<Data> = money ? {} : { payments: {}, requests: [] };
     function put<K extends keyof Data>(key: K, value: Data[K]) {
       parts[key] = value;
-      if (Object.keys(parts).length === 4) setData({ ...parts } as Data);
+      if (Object.keys(parts).length === 5) setData({ ...parts } as Data);
     }
     const fail = (e: { code?: string }) => setError(`Could not load the bookings. Check your internet and reload the page. (${e.code ?? "unknown error"})`);
     const all = <T,>(snap: { docs: { id: string; data: () => unknown }[] }) => snap.docs.map((d) => ({ id: d.id, ...(d.data() as T) }));
     // shortcut: loads every booking ever made; fine for a few thousand, switch to a date-range query beyond that.
     const stop = [
       onSnapshot(collection(db, "bookings"), (s) => put("bookings", all<Booking>(s)), fail),
+      money && onSnapshot(collection(db, "requests"), (s) => put("requests", all<Saved>(s)), fail),
       money && onSnapshot(collection(db, "payments"), (s) => put("payments", Object.fromEntries(s.docs.map((d) => [d.id, d.data() as Payment]))), fail),
       onSnapshot(collection(db, "cleaning"), (s) => put("cleaning", all<Cleaning>(s)), fail),
       onSnapshot(query(collection(db, "problems"), where("fixed", "==", false)), (s) => put("problems", all<Problem>(s)), fail),
@@ -43,7 +47,7 @@ export function useData(money = true) {
   return { data, error };
 }
 
-const tabs = [["today", "Today"], ["calendar", "Calendar"], ["bookings", "Bookings"], ["money", "Money"]] as const;
+const tabs = [["today", "Today"], ["calendar", "Calendar"], ["bookings", "Bookings"], ["requests", "Requests"], ["money", "Money"]] as const;
 
 export default function Owner({ email, photos, onSignOut }: { email: string; photos: Record<string, string>; onSignOut: () => void }) {
   const { data, error } = useData();
@@ -53,6 +57,7 @@ export default function Owner({ email, photos, onSignOut }: { email: string; pho
     scrollTo({ top: 0 });
   };
   const open = (id: string, send = false) => go({ name: "form", id, send });
+  const fresh = data?.requests.filter((r) => r.status === "new").length ?? 0;
 
   return (
     <div className="min-h-dvh pb-24 md:pb-0">
@@ -71,8 +76,9 @@ export default function Owner({ email, photos, onSignOut }: { email: string; pho
             const here = view.name === name;
             return (
               <button key={name} type="button" aria-current={here ? "page" : undefined} onClick={() => go({ name })}
-                className={`min-h-12 flex-1 rounded-full px-3 text-[15px] font-medium md:flex-none md:px-5 ${here ? "bg-forest-deep text-mud" : "text-forest-deep hover:bg-sand/50"}`}>
+                className={`relative min-h-12 min-w-0 flex-1 rounded-full px-1 text-[13px] font-medium sm:px-3 sm:text-[15px] md:flex-none md:px-5 ${here ? "bg-forest-deep text-mud" : "text-forest-deep hover:bg-sand/50"}`}>
                 {label}
+                {name === "requests" && fresh > 0 && <span className="absolute top-1 right-1 grid min-w-5 place-items-center rounded-full bg-laterite px-1 text-[11px] leading-5 text-mud" aria-label={`, ${fresh} new`}>{fresh}</span>}
               </button>
             );
           })}
@@ -94,10 +100,12 @@ export default function Owner({ email, photos, onSignOut }: { email: string; pho
           <Calendar data={data} open={open} add={(checkIn) => go({ name: "form", checkIn })} />
         ) : view.name === "bookings" ? (
           <Bookings data={data} open={open} />
+        ) : view.name === "requests" ? (
+          <Requests data={data} open={open} book={(request) => go({ name: "form", request })} />
         ) : view.name === "money" ? (
           <Money data={data} open={open} />
         ) : (
-          <BookingForm key={view.id ?? `new-${view.checkIn}`} data={data} photos={photos} id={view.id} checkIn={view.checkIn} send={view.send} open={open} done={() => go({ name: "bookings" })} />
+          <BookingForm key={view.id ?? `new-${view.checkIn}-${view.request?.id}`} data={data} photos={photos} id={view.id} checkIn={view.checkIn} request={view.request} send={view.send} open={open} done={() => go({ name: "bookings" })} />
         )}
       </main>
     </div>

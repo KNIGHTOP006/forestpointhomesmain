@@ -61,7 +61,7 @@ export default function HouseCard({ house, photos, video }: { house: House; phot
             {room === 0 ? "Watch tour" : "Watch this room"}
           </button>
         )}
-        <EnquireButton message={house.message} className="border border-forest text-forest-deep hover:bg-forest hover:text-white">
+        <EnquireButton message={house.message} house={house.slug} className="border border-forest text-forest-deep hover:bg-forest hover:text-white">
           Ask about {house.name}
         </EnquireButton>
       </div>
